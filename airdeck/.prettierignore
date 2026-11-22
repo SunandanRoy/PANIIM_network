@@ -3,3 +3,4 @@ node_modules
 public/mediapipe
 tests/fixtures/*.json
 package-lock.json
+CLAUDE.md

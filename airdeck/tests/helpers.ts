@@ -3,7 +3,12 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { FrameInput } from '../src/gesture/landmarks';
-import { GestureEngine, type ControlEvent, type EngineOptions, type ValueSource } from '../src/gesture/engine';
+import {
+  GestureEngine,
+  type ControlEvent,
+  type EngineOptions,
+  type ValueSource,
+} from '../src/gesture/engine';
 import type { DeckId } from '../src/shared/protocol';
 
 export interface Fixture {
@@ -14,7 +19,9 @@ export interface Fixture {
 }
 
 export function loadFixture(name: string): Fixture {
-  return JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'fixtures', `${name}.json`), 'utf8')) as Fixture;
+  return JSON.parse(
+    readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'fixtures', `${name}.json`), 'utf8'),
+  ) as Fixture;
 }
 
 /** A value store that applies 'set' events, like the mixer does. */

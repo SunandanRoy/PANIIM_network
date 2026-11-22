@@ -24,8 +24,16 @@ export function Calibration() {
   const [step, setStep] = useState<Step>('start');
   const [progress, setProgress] = useState(0);
   const [msg, setMsg] = useState('');
-  const result = useRef<{ swap: boolean; left: ReachRange | null; right: ReachRange | null }>({ swap: false, left: null, right: null });
-  const data = useRef<{ t0: number; labels: string[]; ys: number[] }>({ t0: 0, labels: [], ys: [] });
+  const result = useRef<{ swap: boolean; left: ReachRange | null; right: ReachRange | null }>({
+    swap: false,
+    left: null,
+    right: null,
+  });
+  const data = useRef<{ t0: number; labels: string[]; ys: number[] }>({
+    t0: 0,
+    labels: [],
+    ys: [],
+  });
 
   useEffect(() => {
     if (step !== 'which' && step !== 'left' && step !== 'right') return;
@@ -68,8 +76,10 @@ export function Calibration() {
       if (p >= 1) {
         const top = percentile(d.ys, 0.05);
         const bottom = percentile(d.ys, 0.95);
-        const range: ReachRange = bottom - top > 0.08 ? { yTop: top, yBottom: bottom } : { yTop: 0.25, yBottom: 0.75 };
-        if (bottom - top <= 0.08) store.log('calibration: very small reach measured, using default');
+        const range: ReachRange =
+          bottom - top > 0.08 ? { yTop: top, yBottom: bottom } : { yTop: 0.25, yBottom: 0.75 };
+        if (bottom - top <= 0.08)
+          store.log('calibration: very small reach measured, using default');
         result.current[step] = range;
         setStep(step === 'left' ? 'right' : 'done');
       }
@@ -81,7 +91,9 @@ export function Calibration() {
     const { swap, left, right } = result.current;
     if (left && right) {
       void controller.updateSettings({ handednessSwap: swap, calibration: { left, right } });
-      store.log(`calibration saved: swap=${swap} left=${left.yTop.toFixed(2)}-${left.yBottom.toFixed(2)} right=${right.yTop.toFixed(2)}-${right.yBottom.toFixed(2)}`);
+      store.log(
+        `calibration saved: swap=${swap} left=${left.yTop.toFixed(2)}-${left.yBottom.toFixed(2)} right=${right.yTop.toFixed(2)}-${right.yBottom.toFixed(2)}`,
+      );
     }
   }, [step]);
 
@@ -92,24 +104,43 @@ export function Calibration() {
       {cam !== 'running' && step !== 'done' && (
         <div className="callout">
           <span>The camera must be on.</span>
-          <button type="button" className="btn btn-primary" onClick={() => void gestures.start()} disabled={cam === 'starting'}>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => void gestures.start()}
+            disabled={cam === 'starting'}
+          >
             {cam === 'starting' ? 'Starting…' : 'Enable camera'}
           </button>
         </div>
       )}
       {step === 'start' && (
         <>
-          <p>About 20 seconds. Stand where you will play, with the camera preview visible (bottom right).</p>
+          <p>
+            About 20 seconds. Stand where you will play, with the camera preview visible (bottom
+            right).
+          </p>
           <ol>
-            <li>Raise only your <strong>left</strong> hand (2 s): AirDeck learns which hand is which.</li>
-            <li>Move your <strong>left</strong> hand up and down over your comfortable range (8 s).</li>
-            <li>Same with your <strong>right</strong> hand (8 s).</li>
+            <li>
+              Raise only your <strong>left</strong> hand (2 s): AirDeck learns which hand is which.
+            </li>
+            <li>
+              Move your <strong>left</strong> hand up and down over your comfortable range (8 s).
+            </li>
+            <li>
+              Same with your <strong>right</strong> hand (8 s).
+            </li>
           </ol>
           <div className="modal-actions">
             <button type="button" className="btn" onClick={close}>
               Cancel
             </button>
-            <button type="button" className="btn btn-primary" disabled={cam !== 'running'} onClick={() => setStep('which')}>
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={cam !== 'running'}
+              onClick={() => setStep('which')}
+            >
               Start
             </button>
           </div>
@@ -118,9 +149,17 @@ export function Calibration() {
       {(step === 'which' || step === 'left' || step === 'right') && (
         <>
           <p className="calib-step">
-            {step === 'which' ? 'Raise only your LEFT hand and hold it still.' : `Your ${step.toUpperCase()} hand: up and down, slowly.`}
+            {step === 'which'
+              ? 'Raise only your LEFT hand and hold it still.'
+              : `Your ${step.toUpperCase()} hand: up and down, slowly.`}
           </p>
-          <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
+          <div
+            className="progress"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(progress * 100)}
+          >
             <div style={{ width: `${progress * 100}%` }} />
           </div>
           <p className="muted">{msg}</p>
@@ -131,8 +170,14 @@ export function Calibration() {
           <p>✓ Calibration saved.</p>
           <ul className="muted">
             <li>Handedness labels {r.swap ? 'are swapped (corrected)' : 'match your hands'}.</li>
-            {r.left && <li>Left reach: {(r.left.yBottom - r.left.yTop).toFixed(2)} of the frame height.</li>}
-            {r.right && <li>Right reach: {(r.right.yBottom - r.right.yTop).toFixed(2)} of the frame height.</li>}
+            {r.left && (
+              <li>Left reach: {(r.left.yBottom - r.left.yTop).toFixed(2)} of the frame height.</li>
+            )}
+            {r.right && (
+              <li>
+                Right reach: {(r.right.yBottom - r.right.yTop).toFixed(2)} of the frame height.
+              </li>
+            )}
           </ul>
           <div className="modal-actions">
             <button type="button" className="btn btn-primary" onClick={close}>

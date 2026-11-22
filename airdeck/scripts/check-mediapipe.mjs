@@ -11,6 +11,8 @@ const need = [
 ];
 const missing = need.filter((p) => !existsSync(join(root, p)));
 if (missing.length) {
-  console.error(`Missing MediaPipe assets:\n  ${missing.join('\n  ')}\nRun: npm run setup-mediapipe`);
+  console.error(
+    `Missing MediaPipe assets:\n  ${missing.join('\n  ')}\nRun: npm run setup-mediapipe`,
+  );
   process.exit(1);
 }

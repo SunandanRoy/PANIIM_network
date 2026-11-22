@@ -58,7 +58,11 @@ describe('pose classifier', () => {
     const toF = (i: number) => {
       const h = fx.frames[i]?.hands[0];
       if (!h) throw new Error('fixture');
-      return features(h.landmarks.map((p) => ({ x: 1 - p.x, y: p.y, z: p.z })), 'left', DEFAULT_CONFIG);
+      return features(
+        h.landmarks.map((p) => ({ x: 1 - p.x, y: p.y, z: p.z })),
+        'left',
+        DEFAULT_CONFIG,
+      );
     };
     const start = toF(10)?.rollDeg ?? 0;
     const atTop = toF(40)?.rollDeg ?? 0; // after +40 deg roll

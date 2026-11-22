@@ -38,7 +38,9 @@ describe('agent commands', () => {
   it('accepts valid commands', () => {
     expect(parseAgentCommand({ type: 'play' })).toEqual({ type: 'play' });
     expect(parseAgentCommand({ type: 'setParam', name: 'eqLow', value: 0.3 })).not.toBeNull();
-    expect(parseAgentCommand({ type: 'assign', deck: 'C', params: DEFAULT_PARAMS, audioMode: 'auto' })).not.toBeNull();
+    expect(
+      parseAgentCommand({ type: 'assign', deck: 'C', params: DEFAULT_PARAMS, audioMode: 'auto' }),
+    ).not.toBeNull();
     expect(parseAgentCommand({ type: 'jumpToCue', index: 3 })).not.toBeNull();
     expect(parseAgentCommand({ type: 'getState', seq: 9 })).not.toBeNull();
   });
@@ -51,8 +53,12 @@ describe('agent commands', () => {
     expect(parseAgentCommand({ type: 'seek', time: '10' })).toBeNull();
     expect(parseAgentCommand({ type: 'jumpToCue', index: 4 })).toBeNull();
     expect(parseAgentCommand({ type: 'setCue', index: 1.5 })).toBeNull();
-    expect(parseAgentCommand({ type: 'assign', deck: 'E', params: DEFAULT_PARAMS, audioMode: 'auto' })).toBeNull();
-    expect(parseAgentCommand({ type: 'assign', deck: 'A', params: { volume: 1 }, audioMode: 'auto' })).toBeNull();
+    expect(
+      parseAgentCommand({ type: 'assign', deck: 'E', params: DEFAULT_PARAMS, audioMode: 'auto' }),
+    ).toBeNull();
+    expect(
+      parseAgentCommand({ type: 'assign', deck: 'A', params: { volume: 1 }, audioMode: 'auto' }),
+    ).toBeNull();
     expect(parseAgentCommand({ type: 'setAudioMode', mode: 'magic' })).toBeNull();
   });
 });
@@ -60,10 +66,18 @@ describe('agent commands', () => {
 describe('agent messages', () => {
   it('validates state payloads deeply', () => {
     expect(parseAgentMessage({ type: 'state', seq: 1, state })).not.toBeNull();
-    expect(parseAgentMessage({ type: 'state', seq: 1, state: { ...state, audioMode: 'weird' } })).toBeNull();
-    expect(parseAgentMessage({ type: 'state', seq: 1, state: { ...state, cues: [1, 2] } })).toBeNull();
-    expect(parseAgentMessage({ type: 'state', seq: 1, state: { ...state, loop: { start: 1 } } })).toBeNull();
-    expect(parseAgentMessage({ type: 'state', seq: 1, state: { ...state, paused: 'no' } })).toBeNull();
+    expect(
+      parseAgentMessage({ type: 'state', seq: 1, state: { ...state, audioMode: 'weird' } }),
+    ).toBeNull();
+    expect(
+      parseAgentMessage({ type: 'state', seq: 1, state: { ...state, cues: [1, 2] } }),
+    ).toBeNull();
+    expect(
+      parseAgentMessage({ type: 'state', seq: 1, state: { ...state, loop: { start: 1 } } }),
+    ).toBeNull();
+    expect(
+      parseAgentMessage({ type: 'state', seq: 1, state: { ...state, paused: 'no' } }),
+    ).toBeNull();
   });
   it('validates events and logs', () => {
     expect(parseAgentMessage({ type: 'event', event: 'adStart', detail: '' })).not.toBeNull();
@@ -82,9 +96,15 @@ describe('service worker messages', () => {
     expect(parseSwRequest({ type: 'armCapture', tabId: 3, purpose: 'steal' })).toBeNull();
   });
   it('validates broadcasts including the registry', () => {
-    expect(parseSwBroadcast({ type: 'registry', registry: { A: 1, B: null, C: null, D: null } })).not.toBeNull();
-    expect(parseSwBroadcast({ type: 'registry', registry: { A: 'x', B: null, C: null, D: null } })).toBeNull();
-    expect(parseSwBroadcast({ type: 'captureStream', tabId: 1, streamId: 's', purpose: 'fallback' })).not.toBeNull();
+    expect(
+      parseSwBroadcast({ type: 'registry', registry: { A: 1, B: null, C: null, D: null } }),
+    ).not.toBeNull();
+    expect(
+      parseSwBroadcast({ type: 'registry', registry: { A: 'x', B: null, C: null, D: null } }),
+    ).toBeNull();
+    expect(
+      parseSwBroadcast({ type: 'captureStream', tabId: 1, streamId: 's', purpose: 'fallback' }),
+    ).not.toBeNull();
     expect(parseProbe({ type: 'probe' })).toEqual({ type: 'probe' });
     expect(parseProbe({ type: 'probe2' })).toBeNull();
   });

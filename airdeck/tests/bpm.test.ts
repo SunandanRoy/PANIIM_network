@@ -3,7 +3,13 @@ import { BpmEstimator, TapTempo } from '../src/audio/bpm';
 import { mulberry32 } from '../src/audio/impulse';
 
 /** Generated click track: short decaying 1 kHz bursts on every beat, optional accent + noise. */
-function clickTrack(bpm: number, seconds: number, sr = 44100, noise = 0.01, seed = 7): Float32Array {
+function clickTrack(
+  bpm: number,
+  seconds: number,
+  sr = 44100,
+  noise = 0.01,
+  seed = 7,
+): Float32Array {
   const out = new Float32Array(Math.floor(seconds * sr));
   const rnd = mulberry32(seed);
   const period = (60 / bpm) * sr;

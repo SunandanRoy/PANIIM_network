@@ -54,7 +54,13 @@ export type ControlEvent =
       action: TriggerTarget | 'tempoNudge' | 'cueNext' | 'cuePrev';
       direction?: number;
     }
-  | { type: 'active'; gesture: GestureId; side: Side | 'both'; deck: DeckId | null; control: string }
+  | {
+      type: 'active';
+      gesture: GestureId;
+      side: Side | 'both';
+      deck: DeckId | null;
+      control: string;
+    }
   | { type: 'inactive'; side: Side | 'both' }
   | { type: 'cursor'; visible: boolean; x: number; y: number; progress: number }
   | { type: 'click'; x: number; y: number }
@@ -138,7 +144,10 @@ const newTrack = (side: Side, cfg: GestureConfig): HandTrack => ({
   side,
   present: false,
   lastSeen: -Infinity,
-  filters: Array.from({ length: 63 }, () => new OneEuroFilter(cfg.oneEuroMinCutoff, cfg.oneEuroBeta, cfg.oneEuroDCutoff)),
+  filters: Array.from(
+    { length: 63 },
+    () => new OneEuroFilter(cfg.oneEuroMinCutoff, cfg.oneEuroBeta, cfg.oneEuroDCutoff),
+  ),
   lm: [],
   f: null,
   pose: 'other',
@@ -282,7 +291,8 @@ export class GestureEngine {
       if (seen.has(side)) continue;
       seen.add(side);
       const tr = this.tracks[side];
-      if (!tr.present && t - tr.lastSeen > this.cfg.lostResetMs) tr.filters.forEach((f) => f.reset());
+      if (!tr.present && t - tr.lastSeen > this.cfg.lostResetMs)
+        tr.filters.forEach((f) => f.reset());
       tr.present = true;
       tr.lastSeen = t;
       // Mirror to user space and filter in pixel units (so beta ~0.007 has its usual meaning).
@@ -325,16 +335,26 @@ export class GestureEngine {
       // Single-hand pinches pause while both hands pinch (and stay consumed afterwards).
       for (const tr of [L, R]) {
         if (tr.pinch && tr.pinch.mode !== 'consumed') {
-          if (tr.pinch.mode === 'vertical' || tr.pinch.mode === 'rotate') out.push({ type: 'inactive', side: tr.side });
+          if (tr.pinch.mode === 'vertical' || tr.pinch.mode === 'rotate')
+            out.push({ type: 'inactive', side: tr.side });
           tr.pinch.mode = 'consumed';
         }
       }
       const midX = ((L.f?.pinchPoint.x ?? 0) + (R.f?.pinchPoint.x ?? 0)) / 2;
       if (!this.xf && t - this.bothSince >= this.cfg.bothPinchEngageMs) {
         const target = this.map.bothPinchHorizontal;
-        const start = target === 'crossfader' ? this.values.crossfader() : this.values.deckValue(this.handDecks.left, target);
+        const start =
+          target === 'crossfader'
+            ? this.values.crossfader()
+            : this.values.deckValue(this.handDecks.left, target);
         this.xf = { startMid: midX, startValue: start, lastValue: start };
-        out.push({ type: 'active', gesture: 'bothPinchHorizontal', side: 'both', deck: null, control: target });
+        out.push({
+          type: 'active',
+          gesture: 'bothPinchHorizontal',
+          side: 'both',
+          deck: null,
+          control: target,
+        });
       }
       if (this.xf) {
         const v = clamp01(this.xf.startValue + (midX - this.xf.startMid) * this.cfg.crossfaderGain);
@@ -373,7 +393,9 @@ export class GestureEngine {
   private updatePalm(t: number): ControlEvent[] {
     const out: ControlEvent[] = [];
     if (!this.enabled.openPalmHold || this.map.openPalmHold === 'none') return out;
-    const palmTrack = [this.tracks.left, this.tracks.right].find((tr) => tr.present && tr.pose === 'openPalm');
+    const palmTrack = [this.tracks.left, this.tracks.right].find(
+      (tr) => tr.present && tr.pose === 'openPalm',
+    );
     if (!palmTrack) {
       for (const tr of [this.tracks.left, this.tracks.right]) {
         if (tr.palmStart !== null) out.push({ type: 'palm', progress: 0 });
@@ -404,7 +426,8 @@ export class GestureEngine {
     const f = tr.f as HandFeatures;
     const deck = this.deckFor(tr.side);
     const pinching =
-      tr.pose === 'pinch' && (tr.pinch !== null || t - (tr.pinchSeen ?? t) >= this.cfg.pinchConfirmMs);
+      tr.pose === 'pinch' &&
+      (tr.pinch !== null || t - (tr.pinchSeen ?? t) >= this.cfg.pinchConfirmMs);
 
     if (!pinching) {
       if (tr.pinch) out.push(...this.releasePinch(tr, t));
@@ -437,7 +460,13 @@ export class GestureEngine {
       };
       tr.lastPinchWasTap = false;
       if (isDouble) {
-        out.push({ type: 'trigger', gesture: 'doublePinch', side: tr.side, deck, action: this.map.doublePinch });
+        out.push({
+          type: 'trigger',
+          gesture: 'doublePinch',
+          side: tr.side,
+          deck,
+          action: this.map.doublePinch,
+        });
       }
       return out;
     }
@@ -457,8 +486,16 @@ export class GestureEngine {
           tr.lastFlick = t;
           p.flicked = true;
           const dir = Math.sign(vx);
-          const action = this.map.pinchFlick === 'tempoNudge' ? 'tempoNudge' : dir > 0 ? 'cueNext' : 'cuePrev';
-          out.push({ type: 'trigger', gesture: 'pinchFlick', side: tr.side, deck, action, direction: dir });
+          const action =
+            this.map.pinchFlick === 'tempoNudge' ? 'tempoNudge' : dir > 0 ? 'cueNext' : 'cuePrev';
+          out.push({
+            type: 'trigger',
+            gesture: 'pinchFlick',
+            side: tr.side,
+            deck,
+            action,
+            direction: dir,
+          });
           if (p.mode === 'pending') p.mode = 'consumed';
           return out;
         }
@@ -548,8 +585,13 @@ export class GestureEngine {
     if (!p) return [];
     tr.lastPinchEnd = t;
     tr.lastPinchWasTap =
-      p.mode === 'pending' && !p.moved && !p.flicked && t - p.startT <= this.cfg.doublePinchMaxTapMs;
-    return p.mode === 'vertical' || p.mode === 'rotate' ? [{ type: 'inactive', side: tr.side }] : [];
+      p.mode === 'pending' &&
+      !p.moved &&
+      !p.flicked &&
+      t - p.startT <= this.cfg.doublePinchMaxTapMs;
+    return p.mode === 'vertical' || p.mode === 'rotate'
+      ? [{ type: 'inactive', side: tr.side }]
+      : [];
   }
 
   private readValue(deck: DeckId, target: ContinuousTarget): number {
@@ -574,7 +616,15 @@ export class GestureEngine {
     if (tr.fistStart === null) tr.fistStart = t;
     if (!tr.fistFired && t - tr.fistStart >= this.cfg.fistHoldMs) {
       tr.fistFired = true;
-      return [{ type: 'trigger', gesture: 'fistHold', side: tr.side, deck: this.deckFor(tr.side), action: this.map.fistHold }];
+      return [
+        {
+          type: 'trigger',
+          gesture: 'fistHold',
+          side: tr.side,
+          deck: this.deckFor(tr.side),
+          action: this.map.fistHold,
+        },
+      ];
     }
     return [];
   }
@@ -597,7 +647,8 @@ export class GestureEngine {
     }
     const d = y - tr.threeStartY;
     let next: number | null = null;
-    if (d > this.cfg.threeFingerMove) next = 1; // below start point = kill
+    if (d > this.cfg.threeFingerMove)
+      next = 1; // below start point = kill
     else if (d < -this.cfg.threeFingerMove) next = 0; // above = full
     if (next === null || next === tr.threeState) return [];
     tr.threeState = next;
@@ -605,7 +656,14 @@ export class GestureEngine {
     const deck = this.deckFor(tr.side);
     return [
       { type: 'active', gesture: 'threeFingerVertical', side: tr.side, deck, control: target },
-      { type: 'set', gesture: 'threeFingerVertical', side: tr.side, deck, control: target, value: next },
+      {
+        type: 'set',
+        gesture: 'threeFingerVertical',
+        side: tr.side,
+        deck,
+        control: target,
+        value: next,
+      },
     ];
   }
 
@@ -613,7 +671,9 @@ export class GestureEngine {
 
   private updateCursor(t: number): ControlEvent[] {
     if (!this.enabled.pointDwell || this.map.pointDwell === 'none') return this.hideCursor();
-    const tr = [this.tracks.right, this.tracks.left].find((h) => h.present && h.pose === 'point' && h.f);
+    const tr = [this.tracks.right, this.tracks.left].find(
+      (h) => h.present && h.pose === 'point' && h.f,
+    );
     if (!tr || !tr.f) return this.hideCursor();
     const { x, y } = tr.f.indexTip;
     this.cursorVisible = true;

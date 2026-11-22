@@ -13,7 +13,10 @@ export function TopBar() {
     const t = setInterval(() => setNow(Date.now()), 500);
     return () => clearInterval(t);
   }, [rec.state]);
-  const readMaster = useMemo(() => () => (controller.audio.recording ? controller.audio.masterLevels().peak : 0), []);
+  const readMaster = useMemo(
+    () => () => (controller.audio.recording ? controller.audio.masterLevels().peak : 0),
+    [],
+  );
   const camOn = g.status === 'running' || g.status === 'starting';
   return (
     <header className="topbar">
@@ -22,18 +25,36 @@ export function TopBar() {
         AirDeck
       </div>
       <div className="topbar-group">
-        <button type="button" className={`btn ${camOn ? 'is-on' : ''}`} onClick={() => gestures.toggle()} aria-pressed={camOn}>
-          {g.status === 'starting' ? '⏳ Starting camera…' : camOn ? '📷 Camera on' : '📷 Enable camera'}
+        <button
+          type="button"
+          className={`btn ${camOn ? 'is-on' : ''}`}
+          onClick={() => gestures.toggle()}
+          aria-pressed={camOn}
+        >
+          {g.status === 'starting'
+            ? '⏳ Starting camera…'
+            : camOn
+              ? '📷 Camera on'
+              : '📷 Enable camera'}
         </button>
         {camOn && (
-          <button type="button" className={`btn ${g.frozen ? 'is-warn' : ''}`} onClick={() => gestures.setFrozen(!g.frozen)} aria-pressed={g.frozen}>
+          <button
+            type="button"
+            className={`btn ${g.frozen ? 'is-warn' : ''}`}
+            onClick={() => gestures.setFrozen(!g.frozen)}
+            aria-pressed={g.frozen}
+          >
             {g.frozen ? '🔒 Gestures frozen' : '🔓 Freeze gestures'}
           </button>
         )}
       </div>
       <div className="topbar-group rec">
         {rec.state === 'idle' && (
-          <button type="button" className="btn" onClick={() => store.set({ overlay: 'recordNotice' })}>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => store.set({ overlay: 'recordNotice' })}
+          >
             ● Record mix
           </button>
         )}
@@ -48,19 +69,38 @@ export function TopBar() {
             </div>
             <span className="muted">{(rec.sizeBytes / 1e6).toFixed(1)} MB</span>
             {rec.waitingTabs.length > 0 && (
-              <span className="warn" title="Switch to each listed tab and click the AirDeck toolbar button to add it to the recording">
-                {rec.waitingTabs.length} deck(s) waiting: click the AirDeck toolbar button on each deck tab
+              <span
+                className="warn"
+                title="Switch to each listed tab and click the AirDeck toolbar button to add it to the recording"
+              >
+                {rec.waitingTabs.length} deck(s) waiting: click the AirDeck toolbar button on each
+                deck tab
               </span>
             )}
-            <button type="button" className="btn btn-danger" onClick={() => void controller.stopRecording()}>
+            <button
+              type="button"
+              className="btn btn-danger"
+              onClick={() => void controller.stopRecording()}
+            >
               ■ Stop
             </button>
           </>
         )}
-        {rec.state === 'done' && rec.url && <SaveRecording url={rec.url} filename={rec.filename ?? 'airdeck-mix.webm'} size={rec.sizeBytes} />}
+        {rec.state === 'done' && rec.url && (
+          <SaveRecording
+            url={rec.url}
+            filename={rec.filename ?? 'airdeck-mix.webm'}
+            size={rec.sizeBytes}
+          />
+        )}
       </div>
       <div className="topbar-group">
-        <button type="button" className="btn" onClick={() => store.set({ overlay: 'help' })} aria-label="Keyboard shortcuts and gestures">
+        <button
+          type="button"
+          className="btn"
+          onClick={() => store.set({ overlay: 'help' })}
+          aria-label="Keyboard shortcuts and gestures"
+        >
           ?
         </button>
         <button type="button" className="btn" onClick={() => store.set({ overlay: 'settings' })}>

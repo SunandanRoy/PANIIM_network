@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { FakeMixer, run } from './helpers';
-import { DEFAULT_CONFIG, DEFAULT_GESTURE_ENABLED, DEFAULT_GESTURE_MAP } from '../src/gesture/config';
+import {
+  DEFAULT_CONFIG,
+  DEFAULT_GESTURE_ENABLED,
+  DEFAULT_GESTURE_MAP,
+} from '../src/gesture/config';
 import { GestureEngine } from '../src/gesture/engine';
 
 const sets = (events: ReturnType<typeof run>['events'], control?: string) =>
@@ -9,7 +13,10 @@ const sets = (events: ReturnType<typeof run>['events'], control?: string) =>
     { type: 'set' }
   >[];
 const triggers = (events: ReturnType<typeof run>['events']) =>
-  events.filter((e) => e.type === 'trigger') as Extract<(typeof events)[number], { type: 'trigger' }>[];
+  events.filter((e) => e.type === 'trigger') as Extract<
+    (typeof events)[number],
+    { type: 'trigger' }
+  >[];
 
 describe('pinch + vertical -> deck volume', () => {
   it('raises the right-hand deck (B) volume relative to the pinch start, scaled by reach', () => {
@@ -208,7 +215,9 @@ describe('configuration', () => {
 
   it('remaps a gesture to another control', () => {
     const m = new FakeMixer({ 'B.eqHigh': 0.5 });
-    const { events } = run('pinch_volume_up', m, { map: { ...DEFAULT_GESTURE_MAP, pinchVertical: 'eqHigh' } });
+    const { events } = run('pinch_volume_up', m, {
+      map: { ...DEFAULT_GESTURE_MAP, pinchVertical: 'eqHigh' },
+    });
     expect(sets(events, 'volume')).toHaveLength(0);
     expect(m.values['B.eqHigh']).toBeGreaterThan(0.9);
   });
@@ -226,7 +235,9 @@ describe('configuration', () => {
   });
 
   it('thresholds are configurable (a longer fist hold ignores the 600 ms fist)', () => {
-    const { events } = run('fist_hold', new FakeMixer(), { config: { ...DEFAULT_CONFIG, fistHoldMs: 900 } });
+    const { events } = run('fist_hold', new FakeMixer(), {
+      config: { ...DEFAULT_CONFIG, fistHoldMs: 900 },
+    });
     expect(triggers(events)).toHaveLength(0);
   });
 

@@ -18,9 +18,18 @@ export function Onboarding() {
       title: '1 · Assign tabs to decks',
       body: (
         <>
-          <p>Open a few YouTube videos in tabs of this window. They appear in the <strong>Tracks</strong> list on the left.</p>
-          <p>Click <strong>→ A</strong> or <strong>→ B</strong> on a track to load it on a deck. AirDeck then controls that tab’s player and sound. The tabs keep playing in the background.</p>
-          <p className="muted">{tracks ? `${tracks} YouTube tab(s) found.` : 'No YouTube tabs found yet.'}</p>
+          <p>
+            Open a few YouTube videos in tabs of this window. They appear in the{' '}
+            <strong>Tracks</strong> list on the left.
+          </p>
+          <p>
+            Click <strong>→ A</strong> or <strong>→ B</strong> on a track to load it on a deck.
+            AirDeck then controls that tab’s player and sound. The tabs keep playing in the
+            background.
+          </p>
+          <p className="muted">
+            {tracks ? `${tracks} YouTube tab(s) found.` : 'No YouTube tabs found yet.'}
+          </p>
         </>
       ),
     },
@@ -28,9 +37,21 @@ export function Onboarding() {
       title: '2 · Turn on the camera',
       body: (
         <>
-          <p>AirDeck tracks your hands with the webcam. <strong>Camera frames never leave this computer</strong>; hand tracking runs locally and the extension makes no network calls.</p>
-          <p>Stand or sit about 1–1.5 m from the camera with your hands visible. Keep this Mixer tab visible while you play.</p>
-          <button type="button" className="btn btn-primary" onClick={() => void gestures.start()} disabled={cam === 'running' || cam === 'starting'}>
+          <p>
+            AirDeck tracks your hands with the webcam.{' '}
+            <strong>Camera frames never leave this computer</strong>; hand tracking runs locally and
+            the extension makes no network calls.
+          </p>
+          <p>
+            Stand or sit about 1–1.5 m from the camera with your hands visible. Keep this Mixer tab
+            visible while you play.
+          </p>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => void gestures.start()}
+            disabled={cam === 'running' || cam === 'starting'}
+          >
             {cam === 'running' ? '✓ Camera on' : cam === 'starting' ? 'Starting…' : 'Enable camera'}
           </button>
         </>
@@ -40,7 +61,10 @@ export function Onboarding() {
       title: '3 · Calibrate (about 20 s)',
       body: (
         <>
-          <p>Calibration learns which hand is which and how far you comfortably reach up and down, so a full arm movement maps to 0–100%.</p>
+          <p>
+            Calibration learns which hand is which and how far you comfortably reach up and down, so
+            a full arm movement maps to 0–100%.
+          </p>
           <p className="muted">You can re-run it any time from Settings or the camera panel.</p>
         </>
       ),

@@ -157,7 +157,9 @@ export class BpmEstimator {
     if (half >= minLagT) {
       const rHalf = Math.max(ac[half - 1] ?? 0, ac[half] ?? 0, ac[half + 1] ?? 0);
       if (rHalf >= 0.8 * (ac[bestLag] ?? 0)) {
-        bestLag = [half - 1, half, half + 1].reduce((a, b) => ((ac[b] ?? 0) > (ac[a] ?? 0) ? b : a));
+        bestLag = [half - 1, half, half + 1].reduce((a, b) =>
+          (ac[b] ?? 0) > (ac[a] ?? 0) ? b : a,
+        );
       }
     }
     // Parabolic interpolation on the raw autocorrelation for sub-frame precision.
@@ -176,8 +178,7 @@ export class BpmEstimator {
     this.history.push(bpm);
     if (this.history.length > 5) this.history.shift();
     const stable =
-      this.history.length >= 3 &&
-      this.history.every((h) => Math.abs(h - bpm) / bpm < 0.02)
+      this.history.length >= 3 && this.history.every((h) => Math.abs(h - bpm) / bpm < 0.02)
         ? 1
         : 0.6;
     const fill = Math.min(1, n / this.capacity);

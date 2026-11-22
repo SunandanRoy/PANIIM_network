@@ -15,7 +15,8 @@ export function DebugPanel() {
   }, []);
   const eng = gestures.engine.debug();
   const cam = gestures.camera.stats;
-  const n = (v: number | null | undefined, d = 3) => (v === null || v === undefined ? '—' : v.toFixed(d));
+  const n = (v: number | null | undefined, d = 3) =>
+    v === null || v === undefined ? '—' : v.toFixed(d);
   return (
     <div className="debug" role="region" aria-label="Debug panel">
       <div className="debug-head">
@@ -32,7 +33,12 @@ export function DebugPanel() {
         >
           {copied ? 'Copied ✓' : 'Copy report'}
         </button>
-        <button type="button" className="icon-btn" aria-label="Close debug panel" onClick={() => store.set({ debugOpen: false })}>
+        <button
+          type="button"
+          className="icon-btn"
+          aria-label="Close debug panel"
+          onClick={() => store.set({ debugOpen: false })}
+        >
           ✕
         </button>
       </div>
@@ -79,27 +85,47 @@ export function DebugPanel() {
       <div className="debug-grid">
         <div>
           <h4>Worker</h4>
-          <div>status: {s.gesture.status}{s.gesture.error ? ` (${s.gesture.error})` : ''}</div>
-          <div>delegate: {cam.delegate ?? '—'} · fps: {cam.fps} · infer: {n(cam.inferMs, 1)} ms</div>
-          <div>frames sent: {cam.framesSent} · skipped (busy): {cam.framesSkipped}</div>
+          <div>
+            status: {s.gesture.status}
+            {s.gesture.error ? ` (${s.gesture.error})` : ''}
+          </div>
+          <div>
+            delegate: {cam.delegate ?? '—'} · fps: {cam.fps} · infer: {n(cam.inferMs, 1)} ms
+          </div>
+          <div>
+            frames sent: {cam.framesSent} · skipped (busy): {cam.framesSkipped}
+          </div>
           <div>brightness: {n(cam.brightness, 0)}</div>
           <div>
-            main-thread long tasks (&gt;50 ms): {s.longTasks.count} · max {n(s.longTasks.maxMs, 0)} ms
+            main-thread long tasks (&gt;50 ms): {s.longTasks.count} · max {n(s.longTasks.maxMs, 0)}{' '}
+            ms
           </div>
         </div>
         <div>
           <h4>Gesture engine</h4>
-          <div>frozen: {String(eng.frozen)} · paused: {String(eng.paused)} · crossfader: {String(eng.crossfader)}</div>
+          <div>
+            frozen: {String(eng.frozen)} · paused: {String(eng.paused)} · crossfader:{' '}
+            {String(eng.crossfader)}
+          </div>
           {(['left', 'right'] as const).map((side) => {
             const h = eng[side];
             return (
               <div key={side}>
-                {side}: {h.present ? 'seen' : 'lost'} · pose {h.pose} · pinch {n(h.pinchDist, 2)} · roll {n(h.rollDeg, 0)}° · {h.mode} · ({n(h.x, 2)}, {n(h.y, 2)})
+                {side}: {h.present ? 'seen' : 'lost'} · pose {h.pose} · pinch {n(h.pinchDist, 2)} ·
+                roll {n(h.rollDeg, 0)}° · {h.mode} · ({n(h.x, 2)}, {n(h.y, 2)})
               </div>
             );
           })}
-          <div>active: {s.gesture.active ? `${s.gesture.active.deck ?? ''} ${s.gesture.active.control} ${n(s.gesture.active.value, 2)}` : '—'}</div>
-          <div>handedness swap: {String(s.settings.handednessSwap)} · calibrated: {String(!!s.settings.calibration)}</div>
+          <div>
+            active:{' '}
+            {s.gesture.active
+              ? `${s.gesture.active.deck ?? ''} ${s.gesture.active.control} ${n(s.gesture.active.value, 2)}`
+              : '—'}
+          </div>
+          <div>
+            handedness swap: {String(s.settings.handednessSwap)} · calibrated:{' '}
+            {String(!!s.settings.calibration)}
+          </div>
         </div>
       </div>
       <h4>Log</h4>

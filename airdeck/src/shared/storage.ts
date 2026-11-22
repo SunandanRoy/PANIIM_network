@@ -72,7 +72,8 @@ export function sanitizeSettings(raw: unknown): Settings {
   const s: Settings = structuredClone(DEFAULT_SETTINGS);
   if (!isObj(raw)) return s;
   if (typeof raw.onboardingDone === 'boolean') s.onboardingDone = raw.onboardingDone;
-  if (raw.deckCount === 2 || raw.deckCount === 3 || raw.deckCount === 4) s.deckCount = raw.deckCount;
+  if (raw.deckCount === 2 || raw.deckCount === 3 || raw.deckCount === 4)
+    s.deckCount = raw.deckCount;
   if (isObj(raw.handDecks) && isDeck(raw.handDecks.left) && isDeck(raw.handDecks.right)) {
     s.handDecks = { left: raw.handDecks.left, right: raw.handDecks.right };
   }

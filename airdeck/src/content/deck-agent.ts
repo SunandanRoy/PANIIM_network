@@ -293,7 +293,10 @@ class DeckAgent {
         } catch (e) {
           // Element already has a MediaElementSource from another context (e.g. a previous
           // AirDeck instance after an extension reload, or another extension).
-          this.setMode('failed', `createMediaElementSource failed: ${e instanceof Error ? e.message : String(e)}`);
+          this.setMode(
+            'failed',
+            `createMediaElementSource failed: ${e instanceof Error ? e.message : String(e)}`,
+          );
           return;
         }
       }
@@ -382,7 +385,11 @@ class DeckAgent {
         const silent = this.silentPolls >= SILENT_POLLS;
         if (silent !== this.audioSilent) {
           this.audioSilent = silent;
-          if (silent) this.log('warn', 'in-tab graph reads silence while playing: tab capture fallback suggested');
+          if (silent)
+            this.log(
+              'warn',
+              'in-tab graph reads silence while playing: tab capture fallback suggested',
+            );
         }
       } else {
         this.preTap.reset();
@@ -428,7 +435,10 @@ class DeckAgent {
     if (!this.deck) return;
     if (youtube.dismissStillWatching()) {
       this.event('stillWatchingDismissed');
-      void youtube.video()?.play().catch(() => undefined);
+      void youtube
+        .video()
+        ?.play()
+        .catch(() => undefined);
     }
   }
 

@@ -12,13 +12,20 @@ export function TrackList() {
     <aside className="tracks" aria-label="YouTube tabs in this window">
       <div className="panel-head">
         <h2>Tracks</h2>
-        <button type="button" className="icon-btn" aria-label="Refresh track list" title="Refresh" onClick={() => void controller.refreshTracks()}>
+        <button
+          type="button"
+          className="icon-btn"
+          aria-label="Refresh track list"
+          title="Refresh"
+          onClick={() => void controller.refreshTracks()}
+        >
           ↻
         </button>
       </div>
       {tracks.length === 0 && (
         <p className="empty-note">
-          No YouTube videos open in this window. Open a few youtube.com/watch tabs; they appear here automatically.
+          No YouTube videos open in this window. Open a few youtube.com/watch tabs; they appear here
+          automatically.
         </p>
       )}
       <ul className="track-list">
@@ -27,7 +34,11 @@ export function TrackList() {
           return (
             <li key={t.tabId} className={`track ${onDeck ? 'is-assigned' : ''}`}>
               <div className="thumb" aria-hidden="true">
-                {t.thumbnail ? <img src={t.thumbnail} alt="" /> : <span>{(t.title || '?').slice(0, 1)}</span>}
+                {t.thumbnail ? (
+                  <img src={t.thumbnail} alt="" />
+                ) : (
+                  <span>{(t.title || '?').slice(0, 1)}</span>
+                )}
                 {onDeck && <span className="thumb-deck">{onDeck}</span>}
               </div>
               <div className="track-info">
@@ -37,7 +48,9 @@ export function TrackList() {
                 <div className="track-meta">
                   {t.channel && <span>{t.channel}</span>}
                   {t.duration > 0 && <span>{fmtTime(t.duration)}</span>}
-                  <span className={t.paused ? 'muted' : 'playing'}>{t.paused ? '❚❚ paused' : '▶ playing'}</span>
+                  <span className={t.paused ? 'muted' : 'playing'}>
+                    {t.paused ? '❚❚ paused' : '▶ playing'}
+                  </span>
                 </div>
                 <div className="assign" role="group" aria-label={`Assign ${t.title} to a deck`}>
                   {visible.map((d) => (

@@ -53,14 +53,38 @@ const ctx = self as unknown as WorkerScope;
   };
   if (g.XMLHttpRequest) {
     const open = g.XMLHttpRequest.prototype.open;
-    g.XMLHttpRequest.prototype.open = function (this: XMLHttpRequest, method: string, url: string | URL, ...rest: unknown[]) {
+    g.XMLHttpRequest.prototype.open = function (
+      this: XMLHttpRequest,
+      method: string,
+      url: string | URL,
+      ...rest: unknown[]
+    ) {
       if (!allowed(url)) throw new TypeError('AirDeck: network access blocked');
       return (open as (...a: unknown[]) => void).call(this, method, url, ...rest);
     } as typeof open;
   }
 })();
 let landmarker: HandLandmarker | null = null;
+let delegate: 'GPU' | 'CPU' = 'CPU';
 let lastTs = 0;
+/**
+ * Automatic delegate choice: a GPU delegate can be slower than CPU (e.g. software GL, old GPUs).
+ * After a short warm-up we benchmark the current delegate and, if it is slow, try the other one
+ * and keep whichever is faster.
+ */
+const bench: {
+  times: number[];
+  done: boolean;
+  trying: boolean;
+  previous: { lm: HandLandmarker; median: number } | null;
+} = {
+  times: [],
+  done: false,
+  trying: false,
+  previous: null,
+};
+const SLOW_MS = 45;
+const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)] ?? 0;
 let probe: OffscreenCanvasRenderingContext2D | null = null;
 
 function post(msg: WorkerOut): void {
@@ -86,6 +110,7 @@ async function init(preferGpu: boolean): Promise<void> {
   if (preferGpu) {
     try {
       landmarker = await create('GPU');
+      delegate = 'GPU';
       post({ type: 'ready', delegate: 'GPU' });
       return;
     } catch (e) {
@@ -94,10 +119,58 @@ async function init(preferGpu: boolean): Promise<void> {
   }
   try {
     landmarker = await create('CPU');
+    delegate = 'CPU';
+    bench.done = true; // nothing to compare against
     post({ type: 'ready', delegate: 'CPU' });
   } catch (e) {
     post({ type: 'error', message: e instanceof Error ? e.message : String(e) });
   }
+}
+
+function benchmark(ms: number): void {
+  if (bench.done || bench.trying) return;
+  bench.times.push(ms);
+  if (bench.times.length < 20) return;
+  const m = median(bench.times.slice(5)); // skip warm-up frames
+  bench.times = [];
+  if (bench.previous) {
+    // We are measuring the alternative: keep the faster one.
+    const prev = bench.previous;
+    bench.previous = null;
+    bench.done = true;
+    if (prev.median <= m) {
+      landmarker?.close();
+      landmarker = prev.lm;
+      delegate = delegate === 'GPU' ? 'CPU' : 'GPU';
+      lastTs = 0;
+    } else {
+      prev.lm.close();
+    }
+    console.info(
+      `[AirDeck worker] delegate benchmark: kept ${delegate} (${Math.min(prev.median, m).toFixed(1)} ms)`,
+    );
+    post({ type: 'ready', delegate });
+    return;
+  }
+  if (m <= SLOW_MS) {
+    bench.done = true;
+    return;
+  }
+  bench.trying = true;
+  const other = delegate === 'GPU' ? 'CPU' : 'GPU';
+  void create(other)
+    .then((lm) => {
+      if (landmarker) bench.previous = { lm: landmarker, median: m };
+      landmarker = lm;
+      delegate = other;
+      lastTs = 0;
+    })
+    .catch(() => {
+      bench.done = true;
+    })
+    .finally(() => {
+      bench.trying = false;
+    });
 }
 
 function brightness(bitmap: ImageBitmap): number | null {
@@ -107,7 +180,8 @@ function brightness(bitmap: ImageBitmap): number | null {
     probe.drawImage(bitmap, 0, 0, 32, 24);
     const d = probe.getImageData(0, 0, 32, 24).data;
     let sum = 0;
-    for (let i = 0; i < d.length; i += 4) sum += 0.299 * (d[i] ?? 0) + 0.587 * (d[i + 1] ?? 0) + 0.114 * (d[i + 2] ?? 0);
+    for (let i = 0; i < d.length; i += 4)
+      sum += 0.299 * (d[i] ?? 0) + 0.587 * (d[i + 1] ?? 0) + 0.114 * (d[i + 2] ?? 0);
     return sum / (d.length / 4);
   } catch {
     return null;
@@ -146,7 +220,9 @@ ctx.onmessage = (ev: MessageEvent<WorkerIn>) => {
         };
       });
       const b = msg.measureBrightness ? brightness(bitmap) : null;
-      post({ type: 'result', t: msg.t, hands, brightness: b, inferMs: performance.now() - t0 });
+      const inferMs = performance.now() - t0;
+      post({ type: 'result', t: msg.t, hands, brightness: b, inferMs });
+      benchmark(inferMs);
     } catch (e) {
       post({ type: 'error', message: e instanceof Error ? e.message : String(e) });
     } finally {

@@ -23,7 +23,12 @@ import {
   volumeToGain,
 } from './mapping';
 
-export function ramp(param: AudioParam, value: number, ctx: BaseAudioContext, tc = RAMP_TIME_CONSTANT): void {
+export function ramp(
+  param: AudioParam,
+  value: number,
+  ctx: BaseAudioContext,
+  tc = RAMP_TIME_CONSTANT,
+): void {
   const now = ctx.currentTime;
   param.cancelScheduledValues(now);
   // Anchor at the current value so the exponential approach starts from where we are.
@@ -91,7 +96,12 @@ export class DeckChain {
 
     // wiring
     this.input.connect(this.preAnalyser);
-    this.input.connect(this.low).connect(this.mid).connect(this.high).connect(this.filter).connect(echoIn);
+    this.input
+      .connect(this.low)
+      .connect(this.mid)
+      .connect(this.high)
+      .connect(this.filter)
+      .connect(echoIn);
     echoIn.connect(echoOut);
     echoIn.connect(this.echoSend).connect(this.delay).connect(echoReturn).connect(echoOut);
     this.delay.connect(this.feedback).connect(this.delay);
@@ -101,9 +111,26 @@ export class DeckChain {
     revOut.connect(this.deckGain).connect(this.xfGain).connect(this.meter).connect(output);
 
     this.nodes = [
-      this.input, this.preAnalyser, this.low, this.mid, this.high, this.filter, echoIn, echoOut,
-      this.echoSend, this.delay, this.feedback, echoReturn, revIn, revOut, this.reverbSend,
-      convolver, revReturn, this.deckGain, this.xfGain, this.meter,
+      this.input,
+      this.preAnalyser,
+      this.low,
+      this.mid,
+      this.high,
+      this.filter,
+      echoIn,
+      echoOut,
+      this.echoSend,
+      this.delay,
+      this.feedback,
+      echoReturn,
+      revIn,
+      revOut,
+      this.reverbSend,
+      convolver,
+      revReturn,
+      this.deckGain,
+      this.xfGain,
+      this.meter,
     ];
   }
 

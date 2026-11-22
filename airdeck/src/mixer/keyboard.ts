@@ -34,7 +34,8 @@ export const SHORTCUTS: { keys: string; action: string }[] = [
 const isTyping = (el: Element | null) =>
   !!el &&
   (el instanceof HTMLTextAreaElement ||
-    (el instanceof HTMLInputElement && !['range', 'checkbox', 'radio', 'button'].includes(el.type)) ||
+    (el instanceof HTMLInputElement &&
+      !['range', 'checkbox', 'radio', 'button'].includes(el.type)) ||
     el instanceof HTMLSelectElement ||
     (el as HTMLElement).isContentEditable);
 
@@ -47,7 +48,10 @@ export function installKeyboard(): () => void {
       return;
     }
     if (e.key === 'Escape') {
-      store.set({ overlay: s.overlay === 'onboarding' || s.overlay === 'calibration' ? s.overlay : 'none', debugOpen: false });
+      store.set({
+        overlay: s.overlay === 'onboarding' || s.overlay === 'calibration' ? s.overlay : 'none',
+        debugOpen: false,
+      });
       return;
     }
     if (e.ctrlKey || e.metaKey) return;

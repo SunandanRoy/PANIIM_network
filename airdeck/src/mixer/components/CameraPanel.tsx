@@ -1,5 +1,5 @@
 /** Camera preview (mirrored) with the ghost-hand skeleton, fps, tracking status and warnings. */
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { gestures } from '../gestures';
 import { store, useStore } from '../store';
 import { HAND_CONNECTIONS, type Point3, type Side } from '../../gesture/landmarks';
@@ -40,7 +40,11 @@ export function drawHands(
     const wrist = lm[0];
     if (wrist) {
       g.font = `bold ${Math.max(12, lineWidth * 5)}px system-ui, sans-serif`;
-      g.fillText(`${hand.side === 'left' ? 'L' : 'R'} · ${hand.pose}`, wrist.x * w + 8, wrist.y * h + 22);
+      g.fillText(
+        `${hand.side === 'left' ? 'L' : 'R'} · ${hand.pose}`,
+        wrist.x * w + 8,
+        wrist.y * h + 22,
+      );
     }
     if (hand.pose === 'pinch') {
       const t = lm[4];
@@ -63,6 +67,7 @@ export function CameraPanel() {
   const host = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const on = g.status === 'running' || g.status === 'starting';
+  const [collapsed, setCollapsed] = useState(false);
 
   useEffect(() => {
     const el = host.current;
@@ -96,13 +101,20 @@ export function CameraPanel() {
   const handTag = (side: 'left' | 'right') => {
     const h = g[side];
     return (
-      <span className={`hand-tag ${h.present ? 'is-on' : ''}`} style={{ borderColor: COLORS[side] }}>
-        {side === 'left' ? 'L' : 'R'}→{handDecks[side]}: {h.present ? (h.mode !== 'idle' ? h.mode : h.pose) : 'not seen'}
+      <span
+        className={`hand-tag ${h.present ? 'is-on' : ''}`}
+        style={{ borderColor: COLORS[side] }}
+      >
+        {side === 'left' ? 'L' : 'R'}→{handDecks[side]}:{' '}
+        {h.present ? (h.mode !== 'idle' ? h.mode : h.pose) : 'not seen'}
       </span>
     );
   };
   return (
-    <div className="campanel" aria-label="Camera preview with tracked hands">
+    <div
+      className={`campanel ${collapsed ? 'is-collapsed' : ''}`}
+      aria-label="Camera preview with tracked hands"
+    >
       <div className="cam-stage" ref={host}>
         <canvas ref={canvas} className="cam-canvas" />
         {g.frozen && (
@@ -118,11 +130,27 @@ export function CameraPanel() {
         {handTag('right')}
       </div>
       {g.status === 'error' && <div className="cam-warn">{g.error}</div>}
-      {dark && <div className="cam-warn">The image is too dark for reliable tracking. Add light in front of you.</div>}
+      {dark && (
+        <div className="cam-warn">
+          The image is too dark for reliable tracking. Add light in front of you.
+        </div>
+      )}
       {g.paused && <div className="cam-warn">Paused: the Mixer tab is hidden.</div>}
       <div className="cam-actions">
-        <button type="button" className="link-btn" onClick={() => store.set({ overlay: 'calibration' })}>
+        <button
+          type="button"
+          className="link-btn"
+          onClick={() => store.set({ overlay: 'calibration' })}
+        >
           Calibrate
+        </button>
+        <button
+          type="button"
+          className="link-btn"
+          onClick={() => setCollapsed(!collapsed)}
+          aria-pressed={collapsed}
+        >
+          {collapsed ? 'Show preview' : 'Hide preview'}
         </button>
       </div>
     </div>

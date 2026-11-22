@@ -151,7 +151,8 @@ class Controller {
         mixerBpm: null,
         params: { ...DEFAULT_PARAMS, keyLock, xfGain: this.xfGainFor(d) },
       });
-      if (want === null && cur.tabId !== null) store.log(`deck ${d}: tab ${cur.tabId} gone, deck is empty`);
+      if (want === null && cur.tabId !== null)
+        store.log(`deck ${d}: tab ${cur.tabId} gone, deck is empty`);
       if (want !== null) this.connect(d, want);
     }
   }
@@ -190,7 +191,8 @@ class Controller {
       type: 'assign',
       deck,
       params: { ...d.params, xfGain: this.xfGainFor(deck) },
-      audioMode: store.get().settings.audioModePref === 'capture' || d.captureActive ? 'capture' : 'auto',
+      audioMode:
+        store.get().settings.audioModePref === 'capture' || d.captureActive ? 'capture' : 'auto',
     });
   }
 
@@ -321,7 +323,10 @@ class Controller {
       .map((c, i) => ({ c, i }))
       .filter((x): x is { c: number; i: number } => typeof x.c === 'number')
       .sort((a, b) => a.c - b.c);
-    const target = dir > 0 ? set.find((x) => x.c > st.currentTime + 0.5) : [...set].reverse().find((x) => x.c < st.currentTime - 0.5);
+    const target =
+      dir > 0
+        ? set.find((x) => x.c > st.currentTime + 0.5)
+        : [...set].reverse().find((x) => x.c < st.currentTime - 0.5);
     if (target) this.send(deck, { type: 'jumpToCue', index: target.i });
   }
 
@@ -374,7 +379,8 @@ class Controller {
   // ---------------- params ----------------
 
   setParam(deck: DeckId, name: ParamName, value: number): void {
-    const v = name.startsWith('kill') || name === 'keyLock' ? (value >= 0.5 ? 1 : 0) : clamp01(value);
+    const v =
+      name.startsWith('kill') || name === 'keyLock' ? (value >= 0.5 ? 1 : 0) : clamp01(value);
     const d = store.get().decks[deck];
     if (d.params[name] === v) return;
     store.updateDeck(deck, { params: { ...d.params, [name]: v } });
@@ -438,7 +444,9 @@ class Controller {
       const id = await this.getStreamId(d.tabId);
       await this.startFallback(deck, id);
     } catch (e) {
-      store.log(`deck ${deck}: direct capture refused (${e instanceof Error ? e.message : String(e)}); arming toolbar grant`);
+      store.log(
+        `deck ${deck}: direct capture refused (${e instanceof Error ? e.message : String(e)}); arming toolbar grant`,
+      );
       await this.sw({ type: 'armCapture', tabId: d.tabId, purpose: 'fallback' });
       store.updateDeck(deck, { captureHint: CAPTURE_HINT });
     }
@@ -463,7 +471,11 @@ class Controller {
     store.log(`deck ${deck}: audio mode -> capture (tab audio processed in the Mixer)`);
   }
 
-  private async onCaptureStream(tabId: number, streamId: string, purpose: 'fallback' | 'record'): Promise<void> {
+  private async onCaptureStream(
+    tabId: number,
+    streamId: string,
+    purpose: 'fallback' | 'record',
+  ): Promise<void> {
     const deck = DECK_IDS.find((d) => store.get().decks[d].tabId === tabId);
     if (!deck) return;
     try {
@@ -495,9 +507,18 @@ class Controller {
     this.audio.startRecording();
     store.set((s) => ({
       overlay: 'none',
-      recording: { ...s.recording, state: 'recording', startedAt: Date.now(), url: null, waitingTabs: waiting, error: null },
+      recording: {
+        ...s.recording,
+        state: 'recording',
+        startedAt: Date.now(),
+        url: null,
+        waitingTabs: waiting,
+        error: null,
+      },
     }));
-    store.log(`recording started${waiting.length ? `; waiting for toolbar grant on tabs ${waiting.join(', ')}` : ''}`);
+    store.log(
+      `recording started${waiting.length ? `; waiting for toolbar grant on tabs ${waiting.join(', ')}` : ''}`,
+    );
     clearInterval(this.recTimer);
     this.recTimer = setInterval(() => {
       store.set((s) => ({ recording: { ...s.recording, sizeBytes: this.audio.recordedBytes() } }));
@@ -507,14 +528,20 @@ class Controller {
   private async attachRecordCapture(deck: DeckId, streamId: string): Promise<void> {
     await this.audio.attach(deck, streamId, 'record', store.get().decks[deck].params);
     const tabId = store.get().decks[deck].tabId;
-    store.set((s) => ({ recording: { ...s.recording, waitingTabs: s.recording.waitingTabs.filter((t) => t !== tabId) } }));
+    store.set((s) => ({
+      recording: {
+        ...s.recording,
+        waitingTabs: s.recording.waitingTabs.filter((t) => t !== tabId),
+      },
+    }));
     store.log(`deck ${deck}: captured for recording`);
   }
 
   async stopRecording(): Promise<void> {
     clearInterval(this.recTimer);
     const blob = await this.audio.stopRecording();
-    for (const t of store.get().recording.waitingTabs) await this.sw({ type: 'disarmCapture', tabId: t });
+    for (const t of store.get().recording.waitingTabs)
+      await this.sw({ type: 'disarmCapture', tabId: t });
     const old = store.get().recording.url;
     if (old) URL.revokeObjectURL(old);
     const url = URL.createObjectURL(blob);
@@ -552,7 +579,9 @@ class Controller {
   discardRecording(): void {
     const { url } = store.get().recording;
     if (url) URL.revokeObjectURL(url);
-    store.set((s) => ({ recording: { ...s.recording, state: 'idle', url: null, filename: null, sizeBytes: 0 } }));
+    store.set((s) => ({
+      recording: { ...s.recording, state: 'idle', url: null, filename: null, sizeBytes: 0 },
+    }));
   }
 
   // ---------------- debug ----------------

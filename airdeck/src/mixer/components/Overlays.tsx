@@ -11,10 +11,21 @@ export function DwellCursor() {
   const r = 22;
   const circ = 2 * Math.PI * r;
   return (
-    <div className="dwell" style={{ left: `${c.x * 100}%`, top: `${c.y * 100}%` }} aria-hidden="true">
+    <div
+      className="dwell"
+      style={{ left: `${c.x * 100}%`, top: `${c.y * 100}%` }}
+      aria-hidden="true"
+    >
       <svg width="60" height="60" viewBox="0 0 60 60">
         <circle cx="30" cy="30" r={r} className="dwell-track" />
-        <circle cx="30" cy="30" r={r} className="dwell-ring" strokeDasharray={circ} strokeDashoffset={circ * (1 - c.progress)} />
+        <circle
+          cx="30"
+          cy="30"
+          r={r}
+          className="dwell-ring"
+          strokeDasharray={circ}
+          strokeDashoffset={circ * (1 - c.progress)}
+        />
         <circle cx="30" cy="30" r="5" className="dwell-dot" />
       </svg>
     </div>
@@ -54,7 +65,11 @@ function valueText(control: string, v: number): string {
     case 'tempo':
       return `${((tempoToRate(v) - 1) * 100).toFixed(1)}%`;
     case 'crossfader':
-      return v < 0.02 ? 'A' : v > 0.98 ? 'B' : `A ${Math.round((1 - v) * 100)} · B ${Math.round(v * 100)}`;
+      return v < 0.02
+        ? 'A'
+        : v > 0.98
+          ? 'B'
+          : `A ${Math.round((1 - v) * 100)} · B ${Math.round(v * 100)}`;
     default:
       return `${Math.round(v * 100)}%`;
   }
@@ -69,7 +84,8 @@ export function BigValue() {
   let v = a.value;
   if (v === null) {
     if (a.control === 'crossfader') v = xf;
-    else if (a.deck && a.control in decks[a.deck].params) v = decks[a.deck].params[a.control as keyof (typeof decks)['A']['params']];
+    else if (a.deck && a.control in decks[a.deck].params)
+      v = decks[a.deck].params[a.control as keyof (typeof decks)['A']['params']];
   }
   const name = NAMES[a.control] ?? a.control;
   return (
@@ -78,7 +94,9 @@ export function BigValue() {
         {a.deck && a.control !== 'crossfader' ? `Deck ${a.deck} · ` : ''}
         {name}
       </div>
-      {v !== null && v !== undefined && NAMES[a.control] && <div className="bigvalue-value">{valueText(a.control, v)}</div>}
+      {v !== null && v !== undefined && NAMES[a.control] && (
+        <div className="bigvalue-value">{valueText(a.control, v)}</div>
+      )}
     </div>
   );
 }

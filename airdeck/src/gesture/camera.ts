@@ -109,14 +109,16 @@ export class GestureCamera {
     }
     if (msg.type === 'error') {
       this.stats.inFlight = false;
-      if (this.status !== 'running') this.setStatus('error', `Hand tracking failed to start: ${msg.message}`);
+      if (this.status !== 'running')
+        this.setStatus('error', `Hand tracking failed to start: ${msg.message}`);
       else console.warn('[AirDeck camera] worker error', msg.message);
       return;
     }
     this.stats.inFlight = false;
     const now = performance.now();
     this.resultTimes.push(now);
-    while (this.resultTimes.length && now - (this.resultTimes[0] ?? now) > 1000) this.resultTimes.shift();
+    while (this.resultTimes.length && now - (this.resultTimes[0] ?? now) > 1000)
+      this.resultTimes.shift();
     this.stats.fps = this.resultTimes.length;
     this.stats.inferMs = msg.inferMs;
     if (msg.brightness !== null) this.stats.brightness = msg.brightness;

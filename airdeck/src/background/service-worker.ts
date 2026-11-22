@@ -153,7 +153,10 @@ async function listTracks(windowId: number | undefined): Promise<TrackMeta[]> {
 
 // ---------------- registry ----------------
 
-async function assignDeck(deck: (typeof DECK_IDS)[number], tabId: number | null): Promise<Registry> {
+async function assignDeck(
+  deck: (typeof DECK_IDS)[number],
+  tabId: number | null,
+): Promise<Registry> {
   const { registry } = await loadSession();
   const next: Registry = { ...registry };
   if (tabId !== null) {
@@ -219,7 +222,9 @@ chrome.runtime.onMessage.addListener((raw: unknown, sender, sendResponse) => {
   if (!req) return false;
   handle(req, sender)
     .then(sendResponse)
-    .catch((e: unknown) => sendResponse({ ok: false, error: e instanceof Error ? e.message : String(e) }));
+    .catch((e: unknown) =>
+      sendResponse({ ok: false, error: e instanceof Error ? e.message : String(e) }),
+    );
   return true;
 });
 

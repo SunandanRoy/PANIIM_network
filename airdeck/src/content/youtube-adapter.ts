@@ -66,7 +66,9 @@ export const youtube = {
   },
 
   title(): string {
-    return firstText(SEL.title) || document.title.replace(/^\(\d+\)\s*/, '').replace(/ - YouTube$/, '');
+    return (
+      firstText(SEL.title) || document.title.replace(/^\(\d+\)\s*/, '').replace(/ - YouTube$/, '')
+    );
   },
 
   channel(): string {
@@ -115,7 +117,8 @@ export const youtube = {
       g.drawImage(video, 0, 0, c.width, c.height);
       const px = g.getImageData(0, 0, c.width, c.height).data;
       let sum = 0;
-      for (let i = 0; i < px.length; i += 64) sum += (px[i] ?? 0) + (px[i + 1] ?? 0) + (px[i + 2] ?? 0);
+      for (let i = 0; i < px.length; i += 64)
+        sum += (px[i] ?? 0) + (px[i + 1] ?? 0) + (px[i + 2] ?? 0);
       if (sum / (px.length / 64) < 12) return null; // black frame, try again later
       return c.toDataURL('image/jpeg', 0.6);
     } catch {

@@ -127,7 +127,10 @@ export const DEFAULT_CONFIG: GestureConfig = {
 };
 
 /** Human-readable metadata for the settings page. */
-export const CONFIG_META: Record<keyof GestureConfig, { label: string; min: number; max: number; step: number }> = {
+export const CONFIG_META: Record<
+  keyof GestureConfig,
+  { label: string; min: number; max: number; step: number }
+> = {
   oneEuroMinCutoff: { label: 'Smoothing: min cutoff (Hz)', min: 0.1, max: 5, step: 0.1 },
   oneEuroBeta: { label: 'Smoothing: speed beta', min: 0, max: 0.1, step: 0.001 },
   oneEuroDCutoff: { label: 'Smoothing: derivative cutoff (Hz)', min: 0.1, max: 5, step: 0.1 },
@@ -144,7 +147,12 @@ export const CONFIG_META: Record<keyof GestureConfig, { label: string; min: numb
   defaultReach: { label: 'Default reach (uncalibrated)', min: 0.1, max: 1, step: 0.05 },
   axisLockMove: { label: 'Axis lock: movement', min: 0.005, max: 0.15, step: 0.005 },
   axisLockAngleDeg: { label: 'Axis lock: rotation (deg)', min: 3, max: 40, step: 1 },
-  rotateHalfRangeDeg: { label: 'Filter: rotation for full sweep (deg)', min: 20, max: 120, step: 5 },
+  rotateHalfRangeDeg: {
+    label: 'Filter: rotation for full sweep (deg)',
+    min: 20,
+    max: 120,
+    step: 5,
+  },
   centreHysteresisDeg: { label: 'Filter: centre hysteresis (deg)', min: 0, max: 25, step: 1 },
   bothPinchEngageMs: { label: 'Crossfader: engage delay (ms)', min: 0, max: 600, step: 10 },
   crossfaderGain: { label: 'Crossfader: sensitivity', min: 0.5, max: 4, step: 0.1 },
@@ -297,4 +305,10 @@ export interface Calibration {
 }
 
 /** Controls whose natural resting value is the centre (0.5); they get centre hysteresis. */
-export const CENTRED_TARGETS: readonly ContinuousTarget[] = ['filter', 'eqLow', 'eqMid', 'eqHigh', 'tempo'];
+export const CENTRED_TARGETS: readonly ContinuousTarget[] = [
+  'filter',
+  'eqLow',
+  'eqMid',
+  'eqHigh',
+  'tempo',
+];

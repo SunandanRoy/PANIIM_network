@@ -24,7 +24,18 @@ interface KnobProps {
   disabled?: boolean;
 }
 
-export function Knob({ label, value, onChange, defaultValue = 0.5, deck, control, format, bipolar, size = 64, disabled }: KnobProps) {
+export function Knob({
+  label,
+  value,
+  onChange,
+  defaultValue = 0.5,
+  deck,
+  control,
+  format,
+  bipolar,
+  size = 64,
+  disabled,
+}: KnobProps) {
   const drag = useRef<{ y: number; v: number } | null>(null);
   const active = useGestureActive(deck, control);
   const angle = -135 + value * 270;
@@ -86,7 +97,10 @@ export function Knob({ label, value, onChange, defaultValue = 0.5, deck, control
         <svg width={size} height={size} aria-hidden="true">
           <path d={arc(-135, 135)} className="knob-track" />
           {Math.abs(angle - start) > 0.5 && (
-            <path d={angle >= start ? arc(start, angle) : arc(angle, start)} className="knob-value" />
+            <path
+              d={angle >= start ? arc(start, angle) : arc(angle, start)}
+              className="knob-value"
+            />
           )}
           <line
             x1={size / 2}
@@ -104,7 +118,15 @@ export function Knob({ label, value, onChange, defaultValue = 0.5, deck, control
 }
 
 /** Level meter driven by requestAnimationFrame (reads the latest level without re-rendering). */
-export function Meter({ read, vertical = true, label }: { read: () => number; vertical?: boolean; label: string }) {
+export function Meter({
+  read,
+  vertical = true,
+  label,
+}: {
+  read: () => number;
+  vertical?: boolean;
+  label: string;
+}) {
   const bar = useRef<HTMLDivElement>(null);
   const peak = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -123,7 +145,8 @@ export function Meter({ read, vertical = true, label }: { read: () => number; ve
         hold = target;
         holdT = now;
       }
-      if (bar.current) bar.current.style.transform = vertical ? `scaleY(${shown})` : `scaleX(${shown})`;
+      if (bar.current)
+        bar.current.style.transform = vertical ? `scaleY(${shown})` : `scaleX(${shown})`;
       if (peak.current) {
         peak.current.style[vertical ? 'bottom' : 'left'] = `${hold * 100}%`;
         peak.current.dataset.clip = hold > 0.98 ? '1' : '0';
@@ -174,10 +197,13 @@ export const fmtTime = (s: number): string => {
   const m = Math.floor(s / 60);
   const sec = Math.floor(s % 60);
   const h = Math.floor(m / 60);
-  return h ? `${h}:${String(m % 60).padStart(2, '0')}:${String(sec).padStart(2, '0')}` : `${m}:${String(sec).padStart(2, '0')}`;
+  return h
+    ? `${h}:${String(m % 60).padStart(2, '0')}:${String(sec).padStart(2, '0')}`
+    : `${m}:${String(sec).padStart(2, '0')}`;
 };
 
-export const fmtDb = (db: number): string => (db <= -39.5 ? 'KILL' : `${db > 0 ? '+' : ''}${db.toFixed(1)} dB`);
+export const fmtDb = (db: number): string =>
+  db <= -39.5 ? 'KILL' : `${db > 0 ? '+' : ''}${db.toFixed(1)} dB`;
 
 export function readDeckPeak(deck: DeckId): () => number {
   return () => {

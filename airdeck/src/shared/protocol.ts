@@ -49,7 +49,13 @@ export const NEUTRAL_PARAMS: DeckParams = {
 };
 
 export type AudioMode = 'none' | 'inTab' | 'capture' | 'suspended' | 'failed';
-export const AUDIO_MODES: readonly AudioMode[] = ['none', 'inTab', 'capture', 'suspended', 'failed'];
+export const AUDIO_MODES: readonly AudioMode[] = [
+  'none',
+  'inTab',
+  'capture',
+  'suspended',
+  'failed',
+];
 
 export const CUE_COUNT = 4;
 
@@ -287,7 +293,8 @@ export function isDeckState(x: unknown): x is DeckState {
     if (!checkField(spec, x[k])) return false;
   }
   if (!Array.isArray(x.cues) || x.cues.length !== CUE_COUNT) return false;
-  if (!x.cues.every((c) => c === null || (typeof c === 'number' && Number.isFinite(c)))) return false;
+  if (!x.cues.every((c) => c === null || (typeof c === 'number' && Number.isFinite(c))))
+    return false;
   if (x.loop !== null) {
     if (!isObj(x.loop) || typeof x.loop.start !== 'number' || typeof x.loop.end !== 'number')
       return false;
@@ -312,7 +319,9 @@ export function parseAgentMessage(x: unknown): AgentMessage | null {
 
 export function isRegistry(x: unknown): x is Registry {
   if (!isObj(x)) return false;
-  return DECK_IDS.every((d) => x[d] === null || (typeof x[d] === 'number' && Number.isInteger(x[d])));
+  return DECK_IDS.every(
+    (d) => x[d] === null || (typeof x[d] === 'number' && Number.isInteger(x[d])),
+  );
 }
 
 export function parseSwRequest(x: unknown): SwRequest | null {

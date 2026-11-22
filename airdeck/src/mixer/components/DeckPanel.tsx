@@ -1,7 +1,15 @@
 import { useMemo } from 'react';
 import { controller } from '../controller';
 import { store, useStore } from '../store';
-import { Knob, Meter, ToggleButton, fmtDb, fmtTime, readDeckPeak, useGestureActive } from './controls';
+import {
+  Knob,
+  Meter,
+  ToggleButton,
+  fmtDb,
+  fmtTime,
+  readDeckPeak,
+  useGestureActive,
+} from './controls';
 import { CUE_COUNT, type DeckId } from '../../shared/protocol';
 import { eqToDb, effectiveBpm, mapFilterKnob, tempoToRate } from '../../audio/mapping';
 
@@ -16,7 +24,8 @@ const MODE_LABEL: Record<string, string> = {
 function filterText(v: number): string {
   const m = mapFilterKnob(v);
   if (m.bypass) return 'OFF';
-  const f = m.frequency >= 1000 ? `${(m.frequency / 1000).toFixed(1)}k` : `${Math.round(m.frequency)}`;
+  const f =
+    m.frequency >= 1000 ? `${(m.frequency / 1000).toFixed(1)}k` : `${Math.round(m.frequency)}`;
   return `${m.type === 'lowpass' ? 'LP' : 'HP'} ${f}`;
 }
 
@@ -33,11 +42,14 @@ export function DeckPanel({ id }: { id: DeckId }) {
   const p = d.params;
   const empty = d.tabId === null;
   const bpm = d.tapBpm ?? (d.captureActive ? d.mixerBpm : (st?.bpm ?? null));
-  const conf = d.tapBpm !== null ? 1 : d.captureActive ? d.mixerBpmConfidence : (st?.bpmConfidence ?? 0);
+  const conf =
+    d.tapBpm !== null ? 1 : d.captureActive ? d.mixerBpmConfidence : (st?.bpmConfidence ?? 0);
   const rate = st?.playbackRate ?? tempoToRate(p.tempo);
   const eff = effectiveBpm(bpm, rate);
   const needsCapture =
-    !d.captureActive && !!st && (st.audioSilent || st.audioMode === 'failed' || st.audioMode === 'suspended');
+    !d.captureActive &&
+    !!st &&
+    (st.audioSilent || st.audioMode === 'failed' || st.audioMode === 'suspended');
   const hand = handDecks.left === id ? 'L' : handDecks.right === id ? 'R' : null;
 
   const setHand = (side: 'left' | 'right') =>
@@ -63,21 +75,35 @@ export function DeckPanel({ id }: { id: DeckId }) {
             {empty ? 'Empty deck' : st?.title || 'Connecting…'}
           </div>
           <div className="deck-sub">
-            {empty ? 'Assign a track from the list' : st?.channel || (d.connected ? '' : 'Waiting for the tab…')}
+            {empty
+              ? 'Assign a track from the list'
+              : st?.channel || (d.connected ? '' : 'Waiting for the tab…')}
           </div>
         </div>
         {st?.isAd && (
-          <span className="badge badge-ad" title="An ad is playing: the deck is ducked to silence until it ends">
+          <span
+            className="badge badge-ad"
+            title="An ad is playing: the deck is ducked to silence until it ends"
+          >
             AD · muted
           </span>
         )}
         {hand && (
-          <span className="badge badge-hand" title={`Controlled by your ${hand === 'L' ? 'left' : 'right'} hand`}>
+          <span
+            className="badge badge-hand"
+            title={`Controlled by your ${hand === 'L' ? 'left' : 'right'} hand`}
+          >
             {hand === 'L' ? '✋ Left hand' : 'Right hand ✋'}
           </span>
         )}
         {!empty && (
-          <button type="button" className="icon-btn" aria-label={`Eject deck ${id}`} title="Eject" onClick={() => void controller.assign(id, null)}>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label={`Eject deck ${id}`}
+            title="Eject"
+            onClick={() => void controller.assign(id, null)}
+          >
             ⏏
           </button>
         )}
@@ -91,7 +117,11 @@ export function DeckPanel({ id }: { id: DeckId }) {
             </span>
             {!d.connected && <span className="warn">Disconnected (reconnecting)</span>}
             {d.tabId !== null && (
-              <button type="button" className="link-btn" onClick={() => controller.focusTab(d.tabId as number)}>
+              <button
+                type="button"
+                className="link-btn"
+                onClick={() => controller.focusTab(d.tabId as number)}
+              >
                 Go to tab
               </button>
             )}
@@ -106,7 +136,11 @@ export function DeckPanel({ id }: { id: DeckId }) {
                     ? 'This tab’s video is already wired to another audio graph (reload the YouTube tab after updating AirDeck).'
                     : 'AirDeck hears silence from this tab while it plays.'}
               </div>
-              <button type="button" className="btn btn-primary" onClick={() => void controller.enableCapture(id)}>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => void controller.enableCapture(id)}
+              >
                 Enable audio for this deck
               </button>
             </div>
@@ -118,7 +152,11 @@ export function DeckPanel({ id }: { id: DeckId }) {
           )}
           {d.captureActive && (
             <div className="deck-status">
-              <button type="button" className="link-btn" onClick={() => void controller.disableCapture(id)}>
+              <button
+                type="button"
+                className="link-btn"
+                onClick={() => void controller.disableCapture(id)}
+              >
                 Switch back to in-tab audio
               </button>
             </div>
@@ -136,7 +174,10 @@ export function DeckPanel({ id }: { id: DeckId }) {
             <div className="deck-time" aria-label="Position">
               <span className="big-num">{fmtTime(st?.currentTime ?? 0)}</span>
               <span className="muted"> / {fmtTime(st?.duration ?? 0)}</span>
-              <span className="muted"> · −{fmtTime((st?.duration ?? 0) - (st?.currentTime ?? 0))}</span>
+              <span className="muted">
+                {' '}
+                · −{fmtTime((st?.duration ?? 0) - (st?.currentTime ?? 0))}
+              </span>
             </div>
           </div>
           <input
@@ -160,7 +201,11 @@ export function DeckPanel({ id }: { id: DeckId }) {
                   key={i}
                   className={`cue ${set ? 'is-set' : ''}`}
                   aria-label={set ? `Jump to cue ${i + 1} at ${fmtTime(c)}` : `Set cue ${i + 1}`}
-                  title={set ? 'Click: jump · Shift+click: set here · Alt+click: delete' : 'Click to set a cue here'}
+                  title={
+                    set
+                      ? 'Click: jump · Shift+click: set here · Alt+click: delete'
+                      : 'Click to set a cue here'
+                  }
                   onClick={(e) => {
                     if (e.altKey) controller.deleteCue(id, i);
                     else if (e.shiftKey) controller.setCue(id, i);
@@ -172,7 +217,11 @@ export function DeckPanel({ id }: { id: DeckId }) {
                 </button>
               );
             })}
-            <ToggleButton on={!!st?.loop} onClick={() => controller.toggleLoop(id, 4)} label="Loop 4 beats (approximate)">
+            <ToggleButton
+              on={!!st?.loop}
+              onClick={() => controller.toggleLoop(id, 4)}
+              label="Loop 4 beats (approximate)"
+            >
               ⟳ 4
             </ToggleButton>
           </div>
@@ -202,9 +251,34 @@ export function DeckPanel({ id }: { id: DeckId }) {
               ))}
             </div>
             <div className="fx-col">
-              <Knob label="FILTER" deck={id} control="filter" value={p.filter} bipolar size={84} onChange={(v) => controller.setParam(id, 'filter', v)} format={filterText} />
-              <Knob label="ECHO" deck={id} control="echo" value={p.echo} defaultValue={0} size={52} onChange={(v) => controller.setParam(id, 'echo', v)} />
-              <Knob label="REVERB" deck={id} control="reverb" value={p.reverb} defaultValue={0} size={52} onChange={(v) => controller.setParam(id, 'reverb', v)} />
+              <Knob
+                label="FILTER"
+                deck={id}
+                control="filter"
+                value={p.filter}
+                bipolar
+                size={84}
+                onChange={(v) => controller.setParam(id, 'filter', v)}
+                format={filterText}
+              />
+              <Knob
+                label="ECHO"
+                deck={id}
+                control="echo"
+                value={p.echo}
+                defaultValue={0}
+                size={52}
+                onChange={(v) => controller.setParam(id, 'echo', v)}
+              />
+              <Knob
+                label="REVERB"
+                deck={id}
+                control="reverb"
+                value={p.reverb}
+                defaultValue={0}
+                size={52}
+                onChange={(v) => controller.setParam(id, 'reverb', v)}
+              />
             </div>
             <div className={`vol-col ${volActive ? 'is-active' : ''}`}>
               <input
@@ -239,13 +313,27 @@ export function DeckPanel({ id }: { id: DeckId }) {
               onDoubleClick={() => controller.resetParam(id, 'tempo')}
               onKeyDown={(e) => e.stopPropagation()}
             />
-            <button type="button" className="btn btn-small" onClick={() => controller.nudge(id, -1)} aria-label="Nudge slower">
+            <button
+              type="button"
+              className="btn btn-small"
+              onClick={() => controller.nudge(id, -1)}
+              aria-label="Nudge slower"
+            >
               −
             </button>
-            <button type="button" className="btn btn-small" onClick={() => controller.nudge(id, 1)} aria-label="Nudge faster">
+            <button
+              type="button"
+              className="btn btn-small"
+              onClick={() => controller.nudge(id, 1)}
+              aria-label="Nudge faster"
+            >
               +
             </button>
-            <ToggleButton on={p.keyLock >= 0.5} onClick={() => controller.toggle(id, 'keyLock')} label="Key lock (preserve pitch)">
+            <ToggleButton
+              on={p.keyLock >= 0.5}
+              onClick={() => controller.toggle(id, 'keyLock')}
+              label="Key lock (preserve pitch)"
+            >
               🔒 KEY
             </ToggleButton>
           </div>
@@ -274,7 +362,12 @@ export function DeckPanel({ id }: { id: DeckId }) {
                 on={xfAssign === side}
                 className="btn-small"
                 label={`Crossfader assign ${side}`}
-                onClick={() => void controller.updateSettings((s) => ({ ...s, xfAssign: { ...s.xfAssign, [id]: side } }))}
+                onClick={() =>
+                  void controller.updateSettings((s) => ({
+                    ...s,
+                    xfAssign: { ...s.xfAssign, [id]: side },
+                  }))
+                }
               >
                 {side === 'thru' ? 'THRU' : side}
               </ToggleButton>
@@ -282,10 +375,20 @@ export function DeckPanel({ id }: { id: DeckId }) {
             {deckCount > 2 && (
               <>
                 <span className="muted">Hand:</span>
-                <ToggleButton on={handDecks.left === id} className="btn-small" label={`Left hand controls deck ${id}`} onClick={() => setHand('left')}>
+                <ToggleButton
+                  on={handDecks.left === id}
+                  className="btn-small"
+                  label={`Left hand controls deck ${id}`}
+                  onClick={() => setHand('left')}
+                >
                   L
                 </ToggleButton>
-                <ToggleButton on={handDecks.right === id} className="btn-small" label={`Right hand controls deck ${id}`} onClick={() => setHand('right')}>
+                <ToggleButton
+                  on={handDecks.right === id}
+                  className="btn-small"
+                  label={`Right hand controls deck ${id}`}
+                  onClick={() => setHand('right')}
+                >
                   R
                 </ToggleButton>
               </>
@@ -297,10 +400,26 @@ export function DeckPanel({ id }: { id: DeckId }) {
   );
 }
 
-function KillButton({ deck, kill, on, label }: { deck: DeckId; kill: 'killLow' | 'killMid' | 'killHigh'; on: boolean; label: string }) {
+function KillButton({
+  deck,
+  kill,
+  on,
+  label,
+}: {
+  deck: DeckId;
+  kill: 'killLow' | 'killMid' | 'killHigh';
+  on: boolean;
+  label: string;
+}) {
   const active = useGestureActive(deck, kill);
   return (
-    <ToggleButton on={on} active={active} className="kill" label={`${label} kill deck ${deck}`} onClick={() => controller.toggle(deck, kill)}>
+    <ToggleButton
+      on={on}
+      active={active}
+      className="kill"
+      label={`${label} kill deck ${deck}`}
+      onClick={() => controller.toggle(deck, kill)}
+    >
       {on ? 'KILLED' : 'KILL'}
     </ToggleButton>
   );
@@ -309,7 +428,12 @@ function KillButton({ deck, kill, on, label }: { deck: DeckId; kill: 'killLow' |
 function ConfidenceDots({ value }: { value: number }) {
   const n = Math.round(value * 4);
   return (
-    <span className="conf" role="img" aria-label={`Confidence ${Math.round(value * 100)}%`} title={`Confidence ${Math.round(value * 100)}%`}>
+    <span
+      className="conf"
+      role="img"
+      aria-label={`Confidence ${Math.round(value * 100)}%`}
+      title={`Confidence ${Math.round(value * 100)}%`}
+    >
       {[0, 1, 2, 3].map((i) => (
         <span key={i} className={i < n ? 'on' : ''} />
       ))}

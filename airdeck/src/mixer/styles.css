@@ -14,7 +14,13 @@
   --glow: 0 0 0 3px var(--amber), 0 0 28px rgba(255, 181, 71, 0.55);
   --radius: 14px;
   color-scheme: dark;
-  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family:
+    Inter,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
   font-size: 17px;
 }
 
@@ -78,7 +84,10 @@ kbd {
   background: var(--panel-2);
   cursor: pointer;
   font-weight: 600;
-  transition: background 0.1s, border-color 0.1s, box-shadow 0.1s;
+  transition:
+    background 0.1s,
+    border-color 0.1s,
+    box-shadow 0.1s;
 }
 .btn:hover,
 .toggle:hover {
@@ -703,7 +712,7 @@ kbd {
   position: fixed;
   right: 16px;
   bottom: 16px;
-  width: 360px;
+  width: 300px;
   min-width: 220px;
   max-width: 70vw;
   resize: both;
@@ -714,6 +723,9 @@ kbd {
   z-index: 30;
   display: flex;
   flex-direction: column;
+}
+.campanel.is-collapsed .cam-stage {
+  display: none;
 }
 .cam-stage {
   position: relative;

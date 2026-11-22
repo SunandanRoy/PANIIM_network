@@ -65,7 +65,12 @@ export class MixerAudio {
   }
 
   /** Attach a captured tab stream for a deck. */
-  async attach(deck: DeckId, streamId: string, purpose: 'fallback' | 'record', params: DeckParams): Promise<void> {
+  async attach(
+    deck: DeckId,
+    streamId: string,
+    purpose: 'fallback' | 'record',
+    params: DeckParams,
+  ): Promise<void> {
     await this.resume();
     this.detach(deck);
     const stream = await openTabStream(streamId);
@@ -124,7 +129,10 @@ export class MixerAudio {
   }
 
   /** Levels + BPM for a fallback deck; call on each poll (~15 Hz) while it plays. */
-  analyse(deck: DeckId, playing: boolean): { rms: number; peak: number; bpm: number | null; confidence: number } | null {
+  analyse(
+    deck: DeckId,
+    playing: boolean,
+  ): { rms: number; peak: number; bpm: number | null; confidence: number } | null {
     const c = this.captures.get(deck);
     if (!c?.chain || !c.tap || !c.bpm) return null;
     const lv = c.chain.levels();
@@ -173,9 +181,14 @@ export class MixerAudio {
     if (this.recording) return;
     this.recDest = this.ctx.createMediaStreamDestination();
     this.master.connect(this.recDest);
-    const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : 'audio/webm';
+    const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+      ? 'audio/webm;codecs=opus'
+      : 'audio/webm';
     this.chunks = [];
-    this.recorder = new MediaRecorder(this.recDest.stream, { mimeType: mime, audioBitsPerSecond: 192000 });
+    this.recorder = new MediaRecorder(this.recDest.stream, {
+      mimeType: mime,
+      audioBitsPerSecond: 192000,
+    });
     this.recorder.ondataavailable = (e) => {
       if (e.data.size) this.chunks.push(e.data);
     };

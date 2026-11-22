@@ -27,7 +27,8 @@ class Gestures {
       crossfader: () => store.get().crossfader,
     });
     this.camera.onResult = (r) => this.onResult(r);
-    this.camera.onStatus = (status, error) => store.updateGesture({ status, error, delegate: this.camera.stats.delegate });
+    this.camera.onStatus = (status, error) =>
+      store.updateGesture({ status, error, delegate: this.camera.stats.delegate });
     document.addEventListener('visibilitychange', () => this.onVisibility());
     store.subscribe(() => this.syncSettings(store.get().settings));
     this.syncSettings(store.get().settings);
@@ -116,7 +117,12 @@ class Gestures {
     }
   }
 
-  private setActive(deck: DeckId | null, control: string, side: 'left' | 'right' | 'both', value: number | null): void {
+  private setActive(
+    deck: DeckId | null,
+    control: string,
+    side: 'left' | 'right' | 'both',
+    value: number | null,
+  ): void {
     clearTimeout(this.activeClear);
     store.updateGesture({ active: { deck, control, side, value, since: performance.now() } });
   }
@@ -146,7 +152,9 @@ class Gestures {
           this.trigger(ev);
           break;
         case 'cursor':
-          store.updateGesture({ cursor: { visible: ev.visible, x: ev.x, y: ev.y, progress: ev.progress } });
+          store.updateGesture({
+            cursor: { visible: ev.visible, x: ev.x, y: ev.y, progress: ev.progress },
+          });
           break;
         case 'click':
           this.dwellClick(ev.x, ev.y);
@@ -215,12 +223,16 @@ class Gestures {
     const px = x * window.innerWidth;
     const py = y * window.innerHeight;
     const el = document.elementFromPoint(px, py);
-    const target = el?.closest<HTMLElement>('button, [role="button"], [role="slider"], input, select, a, label');
+    const target = el?.closest<HTMLElement>(
+      'button, [role="button"], [role="slider"], input, select, a, label',
+    );
     if (!target) return;
     target.focus();
     if (target instanceof HTMLInputElement && target.type === 'range') return; // focus only
     target.click();
-    store.log(`dwell click on ${target.getAttribute('aria-label') ?? target.textContent?.trim().slice(0, 30) ?? target.tagName}`);
+    store.log(
+      `dwell click on ${target.getAttribute('aria-label') ?? target.textContent?.trim().slice(0, 30) ?? target.tagName}`,
+    );
   }
 }
 

@@ -10,7 +10,9 @@ import './styles.css';
 try {
   new PerformanceObserver((list) => {
     for (const e of list.getEntries()) {
-      store.set((s) => ({ longTasks: { count: s.longTasks.count + 1, maxMs: Math.max(s.longTasks.maxMs, e.duration) } }));
+      store.set((s) => ({
+        longTasks: { count: s.longTasks.count + 1, maxMs: Math.max(s.longTasks.maxMs, e.duration) },
+      }));
     }
   }).observe({ type: 'longtask', buffered: true });
 } catch {
