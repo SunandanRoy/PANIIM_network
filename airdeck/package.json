@@ -1,0 +1,43 @@
+{
+  "name": "airdeck",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AirDeck: gesture-controlled YouTube mixer (Chrome extension, MV3)",
+  "type": "module",
+  "scripts": {
+    "setup-mediapipe": "node scripts/fetch-mediapipe.mjs",
+    "dev": "vite",
+    "build": "node scripts/check-mediapipe.mjs && tsc --noEmit -p tsconfig.json && vite build && node scripts/check-dist.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "fixtures": "node scripts/gen-fixtures.mjs",
+    "icons": "node scripts/make-icons.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "0.10.35",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@crxjs/vite-plugin": "^2.7.1",
+    "@eslint/js": "^9.39.5",
+    "@types/chrome": "^0.3.7",
+    "@types/node": "^22.20.5",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "4.7",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "globals": "^17.14.0",
+    "prettier": "^3.10.1",
+    "typescript": "5.9",
+    "typescript-eslint": "^8.73.0",
+    "vite": "^6.4.6",
+    "vitest": "3.2"
+  }
+}
