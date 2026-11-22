@@ -49,7 +49,10 @@ export function DeckPanel({ id }: { id: DeckId }) {
   const needsCapture =
     !d.captureActive &&
     !!st &&
-    (st.audioSilent || st.audioMode === 'failed' || st.audioMode === 'suspended');
+    (st.audioSilent ||
+      st.audioMode === 'failed' ||
+      st.audioMode === 'suspended' ||
+      st.audioMode === 'capture');
   const hand = handDecks.left === id ? 'L' : handDecks.right === id ? 'R' : null;
 
   const setHand = (side: 'left' | 'right') =>
@@ -134,7 +137,9 @@ export function DeckPanel({ id }: { id: DeckId }) {
                   ? 'Chrome has not allowed audio processing in that tab yet.'
                   : st?.audioMode === 'failed'
                     ? 'This tab’s video is already wired to another audio graph (reload the YouTube tab after updating AirDeck).'
-                    : 'AirDeck hears silence from this tab while it plays.'}
+                    : st?.audioMode === 'capture'
+                      ? 'This deck is set to tab-capture mode.'
+                      : 'AirDeck hears silence from this tab while it plays.'}
               </div>
               <button
                 type="button"

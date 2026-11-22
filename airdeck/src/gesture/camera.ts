@@ -15,6 +15,8 @@ export interface CameraResult {
 
 export interface CameraStats {
   delegate: 'GPU' | 'CPU' | null;
+  /** Result of the worker's delegate benchmark, for the debug panel. */
+  delegateNote: string;
   fps: number;
   inferMs: number;
   brightness: number | null;
@@ -32,6 +34,7 @@ export class GestureCamera {
   error: string | null = null;
   stats: CameraStats = {
     delegate: null,
+    delegateNote: '',
     fps: 0,
     inferMs: 0,
     brightness: null,
@@ -103,8 +106,13 @@ export class GestureCamera {
   private onWorker(msg: WorkerOut): void {
     if (msg.type === 'ready') {
       this.stats.delegate = msg.delegate;
-      this.setStatus('running');
-      this.schedule();
+      if (msg.note) this.stats.delegateNote = msg.note;
+      if (this.status !== 'running') {
+        this.setStatus('running');
+        this.schedule();
+      } else {
+        this.onStatus('running', null);
+      }
       return;
     }
     if (msg.type === 'error') {

@@ -13,7 +13,7 @@ export type WorkerIn =
   | { type: 'close' };
 
 export type WorkerOut =
-  | { type: 'ready'; delegate: 'GPU' | 'CPU' }
+  | { type: 'ready'; delegate: 'GPU' | 'CPU'; note?: string }
   | { type: 'error'; message: string }
   | {
       type: 'result';
@@ -64,6 +64,22 @@ const ctx = self as unknown as WorkerScope;
     } as typeof open;
   }
 })();
+/**
+ * MediaPipe/Emscripten print informational glog lines ("INFO: Created TensorFlow Lite XNNPACK
+ * delegate", "I0000 ...", "W0000 ...") through console.error, which would show up as extension
+ * errors. Route those to console.debug; real errors still go to console.error.
+ */
+(function quietInfoLogs() {
+  const realError = console.error.bind(console);
+  const isInfo = (a: unknown) =>
+    typeof a === 'string' &&
+    /^(INFO:|I\d{4} |W\d{4} |WARNING: All log messages before absl)/.test(a);
+  console.error = (...args: unknown[]) => {
+    if (isInfo(args[0])) console.debug('[MediaPipe]', ...args);
+    else realError(...args);
+  };
+})();
+
 let landmarker: HandLandmarker | null = null;
 let delegate: 'GPU' | 'CPU' = 'CPU';
 let lastTs = 0;
@@ -95,6 +111,12 @@ async function create(delegate: 'GPU' | 'CPU'): Promise<HandLandmarker> {
   const base = `${ctx.location.origin}/mediapipe`;
   // `true` = load the ES-module build of the wasm loader (this is a module worker).
   const fileset = await FilesetResolver.forVisionTasks(`${base}/wasm`, true);
+  // MediaPipe loads the loader with import(), which only executes once per worker, and clears
+  // self.ModuleFactory after use. Restore it from the cached module so a second landmarker
+  // (CPU fallback / delegate benchmark) can be created in the same worker.
+  const loader = (await import(/* @vite-ignore */ fileset.wasmLoaderPath)) as { default?: unknown };
+  const g = self as unknown as { ModuleFactory?: unknown };
+  if (!g.ModuleFactory && loader.default) g.ModuleFactory = loader.default;
   return HandLandmarker.createFromOptions(fileset, {
     baseOptions: { modelAssetPath: `${base}/hand_landmarker.task`, delegate },
     ...(delegate === 'GPU' ? { canvas: new OffscreenCanvas(1, 1) } : {}),
@@ -146,14 +168,22 @@ function benchmark(ms: number): void {
     } else {
       prev.lm.close();
     }
-    console.info(
-      `[AirDeck worker] delegate benchmark: kept ${delegate} (${Math.min(prev.median, m).toFixed(1)} ms)`,
-    );
-    post({ type: 'ready', delegate });
+    const first = delegate === 'GPU' ? 'CPU' : 'GPU';
+    const tried = first === 'GPU' ? 'CPU' : 'GPU';
+    post({
+      type: 'ready',
+      delegate,
+      note: `benchmark: ${first} ${prev.median.toFixed(0)} ms vs ${tried} ${m.toFixed(0)} ms, kept ${delegate}`,
+    });
     return;
   }
   if (m <= SLOW_MS) {
     bench.done = true;
+    post({
+      type: 'ready',
+      delegate,
+      note: `benchmark: ${delegate} ${m.toFixed(0)} ms, fast enough`,
+    });
     return;
   }
   bench.trying = true;
@@ -165,8 +195,13 @@ function benchmark(ms: number): void {
       delegate = other;
       lastTs = 0;
     })
-    .catch(() => {
+    .catch((e: unknown) => {
       bench.done = true;
+      post({
+        type: 'ready',
+        delegate,
+        note: `benchmark: ${other} unavailable (${e instanceof Error ? e.message : String(e)})`,
+      });
     })
     .finally(() => {
       bench.trying = false;

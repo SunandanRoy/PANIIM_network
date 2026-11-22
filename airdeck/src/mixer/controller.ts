@@ -239,7 +239,8 @@ class Controller {
   }
 
   private onAgentEvent(deck: DeckId, event: string, detail: string): void {
-    store.log(`deck ${deck}: ${event}${detail ? ` (${detail})` : ''}`);
+    // audioMode changes are already logged by the agent's own log message
+    if (event !== 'audioMode') store.log(`deck ${deck}: ${event}${detail ? ` (${detail})` : ''}`);
     const d = store.get().decks[deck];
     switch (event) {
       case 'navigated':

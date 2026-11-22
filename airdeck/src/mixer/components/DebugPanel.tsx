@@ -92,6 +92,7 @@ export function DebugPanel() {
           <div>
             delegate: {cam.delegate ?? '—'} · fps: {cam.fps} · infer: {n(cam.inferMs, 1)} ms
           </div>
+          <div>{cam.delegateNote || 'benchmark: pending'}</div>
           <div>
             frames sent: {cam.framesSent} · skipped (busy): {cam.framesSkipped}
           </div>

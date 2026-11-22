@@ -4,6 +4,9 @@ import { gestures } from '../gestures';
 import { store, useStore } from '../store';
 import { Meter, fmtTime } from './controls';
 
+const fmtSize = (b: number) =>
+  b >= 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1e3))} KB`;
+
 export function TopBar() {
   const g = useStore((s) => s.gesture);
   const rec = useStore((s) => s.recording);
@@ -67,7 +70,7 @@ export function TopBar() {
             <div className="rec-meter">
               <Meter read={readMaster} vertical={false} label="Recording level" />
             </div>
-            <span className="muted">{(rec.sizeBytes / 1e6).toFixed(1)} MB</span>
+            <span className="muted">{fmtSize(rec.sizeBytes)}</span>
             {rec.waitingTabs.length > 0 && (
               <span
                 className="warn"
@@ -115,7 +118,7 @@ function SaveRecording({ url, filename, size }: { url: string; filename: string;
   const [fallback, setFallback] = useState(false);
   return (
     <>
-      <span className="muted">Mix ready ({(size / 1e6).toFixed(1)} MB)</span>
+      <span className="muted">Mix ready ({fmtSize(size)})</span>
       <button
         type="button"
         className="btn btn-primary"

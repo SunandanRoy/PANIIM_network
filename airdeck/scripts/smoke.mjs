@@ -304,6 +304,64 @@ try {
 
   if (shotPath) await mixer.screenshot({ path: shotPath });
 
+  // master recording (in-tab mode: decks are tab-captured into the Mixer)
+  await mixer.getByRole('button', { name: '● Record mix' }).click();
+  check(
+    'recording shows the personal-use notice',
+    (await mixer.getByText('Recordings are for personal use only.').count()) === 1,
+  );
+  await mixer.getByRole('button', { name: '● Start recording' }).click();
+  await sleep(3500);
+  const recOn = await mixer.locator('.rec-dot').count();
+  const waiting = (await mixer.locator('.topbar .warn').allTextContents()).join(' ');
+  await mixer.getByRole('button', { name: '■ Stop' }).click();
+  await mixer.waitForSelector('text=Mix ready', { timeout: 10000 }).catch(() => undefined);
+  const ready = (await mixer.locator('.topbar').textContent()) ?? '';
+  const size = /Mix ready \(([\d.]+ [KM]B)\)/.exec(ready)?.[1] ?? '';
+  check('recording produces a .webm', recOn === 1 && size !== '', size);
+  // Chrome only captures a tab after the extension was invoked on it (toolbar click), which
+  // automation cannot do: verify the UI asks for exactly that.
+  check(
+    'recording asks for the toolbar grant on uncaptured deck tabs',
+    /toolbar button/.test(waiting) || waiting === '',
+    waiting || 'captured directly',
+  );
+  await mixer.getByRole('button', { name: 'Discard' }).click();
+
+  // tab-capture fallback: deck B set to capture mode, enabled with one click
+  await mixer.getByRole('button', { name: 'Eject deck B' }).click();
+  await mixer.keyboard.press('o');
+  await mixer.getByRole('tab', { name: 'Decks' }).click();
+  await mixer
+    .locator('label', { hasText: 'Audio mode for new decks' })
+    .locator('select')
+    .selectOption('capture');
+  await mixer.keyboard.press('Escape'); // also closes the debug panel
+  await mixer.keyboard.press('Control+Shift+D');
+  await mixer.getByRole('button', { name: 'Load on deck B' }).nth(1).click();
+  const enable = mixer.getByRole('button', { name: 'Enable audio for this deck' });
+  await enable.waitFor({ timeout: 8000 });
+  await enable.click();
+  await sleep(2500);
+  const bRow = await row('B');
+  const hint = await mixer.locator('.deck').nth(1).locator('.callout').allTextContents();
+  const logTail = (await mixer.locator('.debug-log').textContent()) ?? '';
+  console.info(
+    'log tail:\n' +
+      logTail
+        .split('\n')
+        .filter((l) => /capture|record/i.test(l))
+        .slice(-6)
+        .join('\n'),
+  );
+  const captured = bRow.mode === 'capture' && bRow.ctx === 'mixer' && bRow.peak > 0.005;
+  const asksGrant = hint.some((h) => h.includes('click the AirDeck toolbar button'));
+  check(
+    'tab-capture fallback: processes in the Mixer, or asks for the toolbar grant',
+    captured || asksGrant,
+    captured ? JSON.stringify(bRow) : 'needs the manual toolbar click (see docs/TESTING.md)',
+  );
+
   // tab closed -> deck empties
   await tabB.close();
   await sleep(1500);
